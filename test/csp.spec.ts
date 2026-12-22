@@ -30,19 +30,22 @@ test('every component works under the policy with no violations', async ({ page 
       ds.createIconButton({ label: 'Route', icon: 'route' }),
       ds.createTabs({ label: 'View', value: 'a', items: [{ id: 'a', label: 'One' }, { id: 'b', label: 'Two' }] }).element,
       ds.createListHead({ title: 'Head' }),
-      ds.createList([ds.createListRow({ title: 'Row', info: [ds.createBadge('b'), ds.createStatus({ state: 'down', text: 'down' })] })])
+      ds.createList([ds.createListRow({ title: 'Row', info: [ds.createBadge('b'), ds.createStatus({ state: 'down', text: 'down' })] })]),
+      ds.createSection({ title: 'Section', content: [ds.createHint({ text: 'Hint' })] }).element
     )
     ds.showNotice({ text: 'Notice', dismissLabel: 'Dismiss' })
   })
   await page.getByRole('button', { name: 'Open' }).click()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Route' }).hover()
+  await page.getByRole('button', { name: 'Section' }).click()
+  await page.getByRole('tab', { name: 'Two' }).click()
   expect(await page.evaluate(() => (window as unknown as { cspViolations: string[] }).cspViolations)).toEqual([])
 })
 
 test('the gallery page loads and draws every section under the policy', async ({ page }) => {
   await page.goto(fileUrl('gallery/index.html'))
-  await expect(page.locator('section')).toHaveCount(10)
+  await expect(page.locator('section.g-section')).toHaveCount(13)
   expect(await page.evaluate(() => (window as unknown as { cspViolations?: string[] }).cspViolations ?? [])).toEqual([])
   await expect(page.locator('[data-theme="dark"] .g-swatch small').first()).toHaveText('#1e1e1e')
   await expect(page.locator('[data-theme="light"] .g-swatch small').first()).toHaveText('#ffffff')

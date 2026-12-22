@@ -3,6 +3,8 @@ import { createElementWithClass } from './dom'
 export type TooltipOptions = {
   placement?: 'top' | 'bottom'
   align?: 'start' | 'center' | 'end'
+  /** Wraps long text inside a capped width instead of keeping one line. */
+  isMultiline?: boolean
 }
 
 let isEscapeListenerInstalled = false
@@ -30,6 +32,7 @@ export function attachTooltip(host: HTMLElement, text: string, options: TooltipO
     'data-placement': options.placement ?? 'top',
     'data-align': options.align ?? 'end'
   })
+  if (options.isMultiline) tooltip.setAttribute('data-multiline', '')
   tooltip.textContent = text
   host.setAttribute('data-tooltip-host', '')
   host.append(tooltip)

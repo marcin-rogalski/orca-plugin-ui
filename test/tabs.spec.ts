@@ -89,3 +89,32 @@ test('the radiogroup form uses radio roles and aria-checked', async ({ page }) =
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('radio', { name: 'Second' })).toBeChecked()
 })
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`the tabs sit in a borderless inset track, with the selected segment lighter than the track: ${theme}`, async ({ page }) => {
+    await openHarness(page, theme)
+    await page.evaluate(() => {
+      const { ds } = window
+      document.body.append(ds.createTabs({ label: 'View', value: 'a', items: [{ id: 'a', label: 'One' }, { id: 'b', label: 'Two' }] }).element)
+    })
+    const measured = await page.evaluate(() => {
+      const luminance = (colour: string) => {
+        const [r, g, b] = colour.match(/\d+(\.\d+)?/g)!.map(Number)
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+      }
+      const tabs = getComputedStyle(document.querySelector('.ds-tabs')!)
+      const indicator = getComputedStyle(document.querySelector('.ds-tabs__indicator')!)
+      return {
+        borderWidth: tabs.borderTopWidth,
+        shadow: tabs.boxShadow,
+        track: luminance(tabs.backgroundColor),
+        page: luminance(getComputedStyle(document.body).backgroundColor),
+        segment: luminance(indicator.backgroundColor)
+      }
+    })
+    expect(measured.borderWidth).toBe('0px')
+    expect(measured.shadow).toContain('inset')
+    expect(measured.track).toBeLessThan(measured.page)
+    expect(measured.segment).toBeGreaterThan(measured.track)
+  })
+}

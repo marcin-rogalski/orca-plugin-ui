@@ -127,6 +127,10 @@ body {
   background: var(--ds-color-background);
 }
 
+.g-frame--short {
+  height: 140px;
+}
+
 .g-frame-row {
   display: flex;
   align-items: center;
@@ -180,4 +184,14 @@ body {
   .g-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.g-motion-tokens {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.g-motion-token {
+  display: grid;
+  gap: var(--ds-space-1);
 }

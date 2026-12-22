@@ -15,6 +15,11 @@
   --ds-color-danger: var(--orca-destructive, #ff6568);
   --ds-color-ring: var(--orca-ring, #737373);
   --ds-color-scrim: rgb(0 0 0 / 0.4);
+  --ds-color-muted: var(--orca-muted, #262626);
+  --ds-color-success: var(--orca-success, #3fb950);
+  --ds-color-track: color-mix(in srgb, black 25%, var(--ds-color-background));
+  --ds-color-tab-selected: var(--ds-color-selected);
+  --ds-color-section: color-mix(in srgb, var(--ds-color-foreground) 4%, var(--ds-color-background));
 
   --ds-font-family-sans: var(--orca-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
   --ds-font-family-mono: var(--orca-font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
@@ -35,6 +40,7 @@
   --ds-radius-control: calc(var(--orca-radius, 0.625rem) - 4px);
   --ds-radius-container: calc(var(--orca-radius, 0.625rem) - 2px);
   --ds-radius-dialog: var(--orca-radius, 0.625rem);
+  --ds-radius-row: 4px;
 
   --ds-size-control: 28px;
   --ds-size-segment: 24px;
@@ -42,11 +48,19 @@
   --ds-size-row: 36px;
   --ds-size-icon: 14px;
 
-  --ds-duration: 120ms;
+  --ds-duration-fast: 120ms;
+  --ds-duration-base: 180ms;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ds-transition-colour:
+    background-color var(--ds-duration-fast) var(--ds-ease), color var(--ds-duration-fast) var(--ds-ease),
+    border-color var(--ds-duration-fast) var(--ds-ease);
+  --ds-shadow-track: inset 0 1px 2px rgb(0 0 0 / 0.4);
+  --ds-shadow-segment: 0 1px 2px rgb(0 0 0 / 0.35);
   --ds-shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.3);
   --ds-shadow-notice: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
   --ds-shadow-dialog: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px rgb(0 0 0 / 0.4);
 
+  --ds-list-inset: var(--ds-space-1);
   --ds-row-fade-width: 24px;
   --ds-tooltip-delay: 400ms;
   --ds-dialog-width: 420px;
@@ -57,12 +71,28 @@
 :root.light,
 .ds-scope.light {
   color-scheme: light;
+
+  --ds-color-success: var(--orca-success, #15803d);
+  --ds-color-track: color-mix(in srgb, black 5%, var(--ds-color-background));
+  --ds-color-tab-selected: var(--ds-color-background);
+  --ds-shadow-track: inset 0 1px 2px rgb(0 0 0 / 0.1);
+  --ds-shadow-segment: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+/* Zeroed here so every consumer, ::backdrop included, reads the same instant values. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .ds-scope {
+    --ds-duration-fast: 0s;
+    --ds-duration-base: 0s;
+  }
 }
 
 /* Derived on the element that owns --ds-color-surface, so raised surfaces get their own mixes. */
 :root,
 .ds-scope,
-.ds-raised {
+.ds-raised,
+.ds-section {
   --ds-color-hover: color-mix(in srgb, var(--ds-color-foreground) 7%, var(--ds-color-surface));
   --ds-color-pressed: color-mix(in srgb, var(--ds-color-foreground) 12%, var(--ds-color-surface));
   --ds-color-control-border: color-mix(in srgb, var(--ds-color-foreground) 24%, var(--ds-color-surface));
@@ -75,4 +105,10 @@
 
 .ds-raised {
   --ds-color-surface: var(--ds-color-raised);
+}
+
+.ds-section {
+  --ds-color-surface: var(--ds-color-section);
+  /* The fill already lifts the surface, so 7% here would drop muted text on a hovered row below 4.5:1 in light. */
+  --ds-color-hover: color-mix(in srgb, var(--ds-color-foreground) 5%, var(--ds-color-surface));
 }

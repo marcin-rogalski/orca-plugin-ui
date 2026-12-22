@@ -2,8 +2,12 @@ export type Rgba = { r: number; g: number; b: number; a: number }
 
 export type TokenSheet = {
   base: Record<string, string>
+  light: Record<string, string>
   raised: Record<string, string>
+  section: Record<string, string>
 }
+
+export type Surface = 'base' | 'raised' | 'section'
 
 function parseBlocks(css: string): { selector: string; body: string }[] {
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -21,13 +25,15 @@ function parseDeclarations(body: string): Record<string, string> {
   return declarations
 }
 
-/** Reads the custom properties of tokens.css: `:root` blocks are the base, `.ds-raised` overrides it. */
+/** Reads the custom properties of tokens.css: `:root` blocks are the base, `:root.light` overrides it in the light theme, `.ds-raised` and `.ds-section` override it. */
 export function parseTokenSheet(css: string): TokenSheet {
-  const sheet: TokenSheet = { base: {}, raised: {} }
+  const sheet: TokenSheet = { base: {}, light: {}, raised: {}, section: {} }
   for (const { selector, body } of parseBlocks(css)) {
     const selectors = selector.split(',').map((part) => part.trim())
     if (selectors.includes(':root')) Object.assign(sheet.base, parseDeclarations(body))
+    if (selectors.includes(':root.light')) Object.assign(sheet.light, parseDeclarations(body))
     if (selectors.includes('.ds-raised')) Object.assign(sheet.raised, parseDeclarations(body))
+    if (selectors.includes('.ds-section')) Object.assign(sheet.section, parseDeclarations(body))
   }
   return sheet
 }
@@ -102,11 +108,12 @@ function parseWeightedColour(part: string, variables: Record<string, string>): {
     : { colour: parseColour(part, variables) }
 }
 
-/** Understands hex, rgb(), `transparent`, var() and `color-mix(in srgb, ...)`: what the tokens use. */
+/** Understands hex, rgb(), `black`, `transparent`, var() and `color-mix(in srgb, ...)`: what the tokens use. */
 export function parseColour(expression: string, variables: Record<string, string> = {}): Rgba {
   const value = substituteVariables(expression.trim(), variables)
   if (value.startsWith('#')) return parseHex(value)
   if (value === 'transparent') return { r: 0, g: 0, b: 0, a: 0 }
+  if (value === 'black') return { r: 0, g: 0, b: 0, a: 1 }
   if (/^rgba?\(/.test(value)) return parseFunctionalRgb(value)
   if (value.startsWith('color-mix(')) {
     const [space, first, second] = splitTopLevel(value.slice(value.indexOf('(') + 1, value.lastIndexOf(')')), ',')
@@ -155,8 +162,9 @@ export function resolveToken(
   sheet: TokenSheet,
   themeVariables: Record<string, string>,
   tokenName: string,
-  surface: 'base' | 'raised' = 'base'
+  surface: Surface = 'base',
+  colourScheme: 'dark' | 'light' = 'dark'
 ): Rgba {
-  const variables = { ...sheet.base, ...(surface === 'raised' ? sheet.raised : {}), ...themeVariables }
+  const variables = { ...sheet.base, ...(colourScheme === 'light' ? sheet.light : {}), ...(surface === 'base' ? {} : sheet[surface]), ...themeVariables }
   return parseColour(`var(${tokenName})`, variables)
 }

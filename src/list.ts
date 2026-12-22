@@ -37,6 +37,8 @@ export type ListRowOptions = {
   title: string
   /** A second line, which makes the row two lines tall. */
   subtitle?: string
+  /** Sits before the title, such as a StatusIcon. */
+  leading?: Node
   /** Shown on the right; covered by the actions while the row is hovered or focused. */
   info?: Node[]
   /** Icon buttons, invisible until the row is hovered or holds keyboard focus. */
@@ -58,6 +60,7 @@ export function createListRow(options: ListRowOptions): HTMLDivElement {
     subtitle.textContent = options.subtitle
     text.append(subtitle)
   }
+  if (options.leading) row.append(options.leading)
   row.append(text)
   if (options.info && options.info.length > 0) {
     const info = createElementWithClass('div', 'ds-list-row__info')

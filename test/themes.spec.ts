@@ -53,7 +53,7 @@ for (const theme of themes) {
         { tokens: colourTokens, isRaised: surface === 'raised' }
       )
       for (const token of colourTokens) {
-        const expected = resolveToken(sheet, theme.variables, token, surface)
+        const expected = resolveToken(sheet, theme.variables, token, surface, theme.colourScheme)
         if (expected.a < 1) continue
         const [r, g, b] = computed[token]!
         expect(Math.abs(r! - Math.round(expected.r)), `${token} red, ${toHex(expected)}`).toBeLessThanOrEqual(1)

@@ -5,6 +5,7 @@ import {
   createButton,
   createDialog,
   createField,
+  createHint,
   createIconButton,
   createInput,
   createList,
@@ -13,8 +14,11 @@ import {
   createListRow,
   createMeta,
   createNotice,
+  createSection,
   createStatus,
+  createStatusIcon,
   createTabs,
+  showNotice,
   attachTooltip,
   type DialogHandle
 } from '../src/index.ts'
@@ -211,6 +215,10 @@ function buildTokens(): HTMLElement {
     '--ds-color-foreground',
     '--ds-color-foreground-muted',
     '--ds-color-raised',
+    '--ds-color-section',
+    '--ds-color-track',
+    '--ds-color-success',
+    '--ds-color-muted',
     '--ds-color-selected',
     '--ds-color-hover',
     '--ds-color-pressed',
@@ -298,7 +306,10 @@ function buildBadgesAndStatus(): HTMLElement {
   return createCells(
     createCell('badge', createBadge('haiku')),
     createCell('status ok', createStatus({ state: 'ok', text: 'reachable, 4 models' })),
-    createCell('status down', createStatus({ state: 'down', text: 'not responding' }))
+    createCell('status down', createStatus({ state: 'down', text: 'not responding' })),
+    createCell('status icon ok', createStatusIcon({ state: 'ok', text: 'oMLX works, 4 models' })),
+    createCell('status icon down', createStatusIcon({ state: 'down', text: 'LM Studio is not responding at http://127.0.0.1:1234 (ECONNREFUSED). Start LM Studio or fix its address.' })),
+    createCell('status icon pending', createStatusIcon({ state: 'pending', text: 'Checking…' }))
   )
 }
 
@@ -396,6 +407,95 @@ function buildDialogs(): HTMLElement {
   return host
 }
 
+function createSectionRows(): HTMLElement {
+  return createList([
+    createListRow({ title: 'Qwen4-35B-A3B-oQ6e-mtp', info: [createBadge('haiku'), createMeta('51 GB')] }),
+    createListRow({
+      title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
+      info: [createMeta('61 GB')],
+      actions: [createIconButton({ label: 'Unpin', icon: 'pin-off' })]
+    })
+  ])
+}
+
+function createDemoSection(title: string, isExpanded: boolean) {
+  return createSection({
+    title,
+    meta: '2',
+    isExpanded,
+    actions: [createIconButton({ label: `Add to ${title}`, icon: 'plus', tooltip: { align: 'end' } })],
+    content: [createSectionRows()]
+  })
+}
+
+function buildSections(): HTMLElement {
+  const hovered = createDemoSection('Pinned', true)
+  withForce(hovered.toggleButton, 'hover')
+  const focused = createDemoSection('Pinned', true)
+  withForce(focused.toggleButton, 'focus')
+  const withHint = createSection({
+    title: 'Available',
+    content: [createHint({ text: 'Models are listed from the providers you added.' }), createSectionRows()]
+  })
+  return createCells(
+    createCell('expanded, with a count and an action', createDemoSection('Pinned', true).element, 'g-cell--wide'),
+    createCell('collapsed', createDemoSection('Archived', false).element, 'g-cell--wide'),
+    createCell('hover on the header', hovered.element, 'g-cell--wide'),
+    createCell('focus-visible on the header', focused.element, 'g-cell--wide'),
+    createCell('with a hint inside', withHint.element, 'g-cell--wide'),
+    createCell('live: click, Enter or Space; the height and chevron animate', createDemoSection('Live', true).element, 'g-cell--wide')
+  )
+}
+
+function buildHints(): HTMLElement {
+  return createCells(
+    createCell('one line', createHint({ text: 'Pinned models appear in /model.' }), 'g-cell--wide'),
+    createCell(
+      'wrapping, the icon stays on the first line',
+      createHint({ text: 'The router restarts when a provider changes. Requests already running finish first, new ones wait a moment.' }),
+      'g-cell--wide'
+    )
+  )
+}
+
+function createMotionToken(name: string, value: string): HTMLElement {
+  const item = createElementWithClass('div', 'g-motion-token')
+  item.append(createTextElement('code', '', name), createTextElement('span', 'ds-meta', value))
+  return item
+}
+
+function buildMotion(): HTMLElement {
+  const tokens = createElementWithClass('div', 'g-motion-tokens')
+  tokens.append(
+    createMotionToken('--ds-duration-fast', 'colour and background on hover and focus, row actions, tooltip: 120 ms'),
+    createMotionToken('--ds-duration-base', 'section, tab indicator, dialog, scrim, notice: 180 ms'),
+    createMotionToken('--ds-ease', 'cubic-bezier(0.2, 0, 0, 1), no spring and no bounce')
+  )
+  const noticeButton = createButton({ label: 'Show a notice' })
+  const noticeFrame = createFrame(createFrameRow(noticeButton))
+  noticeFrame.classList.add('g-frame--short')
+  noticeButton.addEventListener('click', () => {
+    showNotice({ text: 'The notice slides up from the bottom.', dismissLabel: 'Dismiss', timeoutMs: 4000 }, noticeFrame)
+  })
+  const tabs = createTabs({
+    label: 'Sliding indicator',
+    items: [
+      { id: 'a', label: 'oMLX' },
+      { id: 'b', label: 'LM Studio' },
+      { id: 'c', label: 'Ollama' }
+    ],
+    value: 'a'
+  })
+  const rows = createSectionRows()
+  return createCells(
+    createCell('tokens, all zero under prefers-reduced-motion', tokens, 'g-cell--wide'),
+    createCell('tab indicator: click a tab', tabs.element, 'g-cell--wide'),
+    createCell('row actions fade in and slide 4 px: hover a row', rows, 'g-cell--wide'),
+    createCell('notice slides up', noticeFrame),
+    createCell('dialog and scrim fade, dialog scales from 0.98', createLiveDialogButton())
+  )
+}
+
 type Section = { title: string; note: string; build: () => HTMLElement }
 
 const sections: Section[] = [
@@ -403,10 +503,13 @@ const sections: Section[] = [
   { title: 'Button', note: 'Every button has the calm control border. Primary is the accent fill, never a white fill.', build: buildButtons },
   { title: 'IconButton', note: 'Always carries an aria-label that doubles as the tooltip. Danger turns red on hover and focus only.', build: buildIconButtons },
   { title: 'Tooltip', note: 'Shows after 400 ms of hover, at once on keyboard focus, and Esc hides it. Placement and alignment are options.', build: buildTooltips },
-  { title: 'Badge and Status', note: 'Status always carries text; the dot and colour only reinforce it.', build: buildBadgesAndStatus },
+  { title: 'Badge and Status', note: 'Status always carries text; the dot and colour only reinforce it. A StatusIcon carries its text as the accessible name and the tooltip.', build: buildBadgesAndStatus },
   { title: 'Tabs', note: 'Segmented control with a roving tabindex. Arrow keys move and select, Home and End jump, disabled tabs are skipped.', build: buildTabs },
   { title: 'Field and Input', note: 'The label is bound to the input; hint and error are announced through aria-describedby.', build: buildFields },
   { title: 'ListHead, ListGroupLabel and ListRow', note: 'The row shows information on the right. Hover or keyboard focus covers it with the action buttons through a gradient.', build: buildLists },
+  { title: 'Section', note: 'A collapsible container with a raised fill and a border. The header button carries aria-expanded and aria-controls; collapsed content leaves the accessibility tree.', build: buildSections },
+  { title: 'Hint', note: 'A muted note with an info icon. It explains and never acts.', build: buildHints },
+  { title: 'Motion', note: 'Two durations and one ease-out. Under prefers-reduced-motion every transition and animation is instant.', build: buildMotion },
   { title: 'Notice', note: 'Floats over the bottom of the panel. The content behind it does not move.', build: buildNotices },
   { title: 'Dialog', note: 'A native modal dialog with a scrim. Esc closes it, Tab and Shift+Tab stay inside, focus returns to the opener.', build: buildDialogs }
 ]
