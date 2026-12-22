@@ -20,6 +20,8 @@ npm install --save-dev github:marcin-rogalski/orca-plugin-ui#v0.1.0 esbuild
 
 The package exports its TypeScript source, so there is nothing to build here first. The plugin's
 `tsconfig.json` needs `"moduleResolution": "Bundler"` and the DOM library.
+A TypeScript 6 or newer plugin also needs `declare module '*.css'` in a `.d.ts` file, because
+`import 'orca-plugin-ui/ui.css'` is a side-effect import of a stylesheet.
 
 ```ts
 // src/main.ts
