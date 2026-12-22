@@ -1,6 +1,7 @@
 node_modules/
-gallery/dist/
-test/dist/
+dist/
 test-results/
 playwright-report/
-examples/*/panel/dist/
+.DS_Store
+*.log
+.env*

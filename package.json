@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "description": "Design system for Orca plugin panels, built on the --orca-* theme variables.",
+  "license": "MIT",
+  "author": "Marcin Rogalski",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcin-rogalski/orca-plugin-ui.git"
+  },
+  "homepage": "https://github.com/marcin-rogalski/orca-plugin-ui#readme",
+  "bugs": {
+    "url": "https://github.com/marcin-rogalski/orca-plugin-ui/issues"
+  },
+  "keywords": [
+    "orca",
+    "plugin",
+    "design-system",
+    "ui",
+    "css"
+  ],
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -13,15 +30,16 @@
     "./tokens.css": "./src/tokens.css"
   },
   "files": [
-    "src"
+    "src",
+    "LICENSE"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.ts",
-    "gallery": "npm run build",
     "contrast": "node scripts/check-contrast.ts",
     "test": "npm run typecheck && npm run contrast && npm run build && playwright test && npm run typecheck:example",
-    "typecheck:example": "tsc -p examples/panel-plugin"
+    "typecheck:example": "tsc -p examples/panel-plugin",
+    "screenshots": "node scripts/take-screenshots.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
