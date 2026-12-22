@@ -127,41 +127,33 @@ test.describe('with motion allowed', () => {
     expect(animation.from.transform).toBe('translateY(16px)')
   })
 
-  test('the selected tab indicator slides between tabs and lands on the chosen tab', async ({ page }) => {
-    const indicator = page.locator('.ds-tabs__indicator')
-    const boxOf = async (locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!
-    const first = await boxOf(page.getByRole('tab', { name: 'One' }))
-    const initial = await boxOf(indicator)
-    expect(Math.abs(initial.x - first.x)).toBeLessThan(1)
-    expect(Math.abs(initial.width - first.width)).toBeLessThan(1)
-    expect(await indicator.evaluate((element) => element.getAnimations().length)).toBe(0)
-
-    await page.getByRole('tab', { name: 'A much longer third tab' }).click()
-    const running = await indicator.evaluate((element) =>
-      element.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty).sort()
+  test('the selected tab changes state in place with a colour transition and no sliding element', async ({ page }) => {
+    await expect(page.locator('.ds-tabs__indicator')).toHaveCount(0)
+    const third = page.getByRole('tab', { name: 'A much longer third tab' })
+    const before = await third.evaluate((element) => getComputedStyle(element).backgroundColor)
+    await third.click()
+    const running = await third.evaluate((element) =>
+      element.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)
     )
-    expect(running).toEqual(['transform', 'width'])
-    await expect.poll(async () => (await boxOf(indicator)).x).toBeCloseTo((await boxOf(page.getByRole('tab', { name: 'A much longer third tab' }))).x, 0)
-    const third = await boxOf(page.getByRole('tab', { name: 'A much longer third tab' }))
-    const landed = await boxOf(indicator)
-    expect(Math.abs(landed.width - third.width)).toBeLessThan(1)
+    expect(running).toContain('background-color')
+    expect(running).not.toContain('transform')
+    expect(running).not.toContain('width')
+    await expect.poll(() => third.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(before)
+    await expect.poll(() => third.evaluate((element) => element.getAnimations().length)).toBe(0)
   })
 
-  test('a resize moves the indicator without sliding', async ({ page }) => {
+  test('a resize leaves the selected tab filled without any animation', async ({ page }) => {
     await page.getByRole('tab', { name: 'Two' }).click()
-    await expect.poll(() => page.locator('.ds-tabs__indicator').evaluate((element) => element.getAnimations().length)).toBe(0)
+    await page.mouse.move(0, 400)
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0)
     const result = await page.evaluate(async () => {
       const tabs = document.querySelector<HTMLElement>('.ds-tabs')!
       tabs.style.width = '300px'
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      const indicator = document.querySelector('.ds-tabs__indicator')!
       const tab = document.querySelector('.ds-tab[aria-selected="true"]')!
-      return {
-        offset: Math.abs(indicator.getBoundingClientRect().x - tab.getBoundingClientRect().x),
-        animations: indicator.getAnimations().length
-      }
+      return { background: getComputedStyle(tab).backgroundColor, animations: tab.getAnimations().length }
     })
-    expect(result.offset).toBeLessThan(1)
+    expect(result.background).not.toBe('rgba(0, 0, 0, 0)')
     expect(result.animations).toBe(0)
   })
 
@@ -252,16 +244,9 @@ test.describe('with prefers-reduced-motion: reduce', () => {
     await expect(page.locator('dialog')).toHaveCount(0)
   })
 
-  test('the tab indicator and the section change state in the same frame', async ({ page }) => {
+  test('the selected tab and the section change state in the same frame', async ({ page }) => {
     await page.getByRole('tab', { name: 'A much longer third tab' }).click()
-    const moved = await page.evaluate(() => {
-      const indicator = document.querySelector('.ds-tabs__indicator')!.getBoundingClientRect()
-      const tab = document.querySelector('.ds-tab[aria-selected="true"]')!.getBoundingClientRect()
-      return { dx: Math.abs(indicator.x - tab.x), dw: Math.abs(indicator.width - tab.width), animations: document.getAnimations().length }
-    })
-    expect(moved.dx).toBeLessThan(1)
-    expect(moved.dw).toBeLessThan(1)
-    expect(moved.animations).toBe(0)
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0)
 
     await page.getByRole('button', { name: 'Pinned' }).click()
     const collapsed = await page.evaluate(() => ({

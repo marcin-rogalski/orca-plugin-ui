@@ -68,3 +68,16 @@ test('a list row puts its leading icon before the title', async ({ page }) => {
   const title = await page.locator('.ds-list-row__title').boundingBox()
   expect(icon!.x + icon!.width).toBeLessThanOrEqual(title!.x)
 })
+
+test('a pinned icon is a neutral circle with a pin, named and explained by its text', async ({ page }) => {
+  await openHarness(page)
+  await page.evaluate(() => {
+    const { ds } = window
+    document.body.append(ds.createStatusIcon({ state: 'pinned', text: 'Przypięty' }), ds.createStatusIcon({ state: 'pending', text: 'Sprawdzam' }))
+  })
+  const pinned = page.getByRole('img', { name: 'Przypięty' })
+  await expect(pinned.locator('.ds-tooltip')).toHaveText('Przypięty')
+  expect(await pinned.locator('svg path').count()).toBe(4)
+  const colourOf = (name: string) => page.getByRole('img', { name }).evaluate((element) => getComputedStyle(element).color)
+  expect(await colourOf('Przypięty')).toBe(await colourOf('Sprawdzam'))
+})

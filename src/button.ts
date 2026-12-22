@@ -28,6 +28,8 @@ export type IconButtonOptions = {
   /** Set for a toggle; leave out for a plain action. */
   isPressed?: boolean
   isDisabled?: boolean
+  /** Why the action cannot run now. The button looks disabled and ignores clicks, but still shows this as its tooltip. */
+  unavailableReason?: string
   tooltip?: TooltipOptions
   onClick?: (event: MouseEvent) => void
 }
@@ -43,7 +45,13 @@ export function createIconButton(options: IconButtonOptions): HTMLButtonElement 
   button.disabled = options.isDisabled ?? false
   if (options.isPressed !== undefined) button.setAttribute('aria-pressed', String(options.isPressed))
   button.append(typeof options.icon === 'string' ? createIcon(options.icon) : options.icon)
-  attachTooltip(button, options.label, options.tooltip)
-  if (options.onClick) button.addEventListener('click', options.onClick)
+  const unavailableReason = options.unavailableReason
+  if (unavailableReason) {
+    button.setAttribute('aria-disabled', 'true')
+    button.setAttribute('aria-description', unavailableReason)
+  }
+  attachTooltip(button, unavailableReason ?? options.label, unavailableReason ? { isMultiline: true, ...options.tooltip } : options.tooltip)
+  const onClick = options.onClick
+  if (onClick) button.addEventListener('click', (event) => (unavailableReason ? undefined : onClick(event)))
   return button
 }

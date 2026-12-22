@@ -64,3 +64,31 @@ test('a disabled button shows no tooltip on hover', async ({ page }) => {
   await page.waitForTimeout(600)
   await expect(button.locator('.ds-tooltip')).toBeHidden()
 })
+
+test('an unavailable button looks disabled, ignores clicks and explains why in its tooltip', async ({ page }) => {
+  await page.evaluate(() => {
+    const { ds } = window
+    ;(window as unknown as { clicks: number }).clicks = 0
+    document.body.append(
+      ds.createIconButton({
+        label: 'Delete',
+        icon: 'trash',
+        variant: 'danger',
+        unavailableReason: 'The default provider cannot be deleted.',
+        onClick: () => (window as unknown as { clicks: number }).clicks++
+      })
+    )
+  })
+  const button = page.getByRole('button', { name: 'Delete', exact: true })
+  await expect(button).toHaveAttribute('aria-description', 'The default provider cannot be deleted.')
+  await button.hover()
+  await expect(button.locator('.ds-tooltip')).toBeVisible()
+  await expect(button.locator('.ds-tooltip')).toHaveText('The default provider cannot be deleted.')
+  await expect.poll(() => button.locator('.ds-tooltip').evaluate((element) => getComputedStyle(element).opacity)).toBe('1')
+  await button.click({ force: true })
+  expect(await page.evaluate(() => (window as unknown as { clicks: number }).clicks)).toBe(0)
+  expect(await button.locator('svg').evaluate((element) => getComputedStyle(element).opacity)).toBe('0.5')
+  expect(await button.evaluate((element) => getComputedStyle(element).opacity), 'the tooltip must not be dimmed with the button').toBe('1')
+  await button.focus()
+  await expect(button.locator('.ds-tooltip')).toBeVisible()
+})

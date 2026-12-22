@@ -309,7 +309,8 @@ function buildBadgesAndStatus(): HTMLElement {
     createCell('status down', createStatus({ state: 'down', text: 'not responding' })),
     createCell('status icon ok', createStatusIcon({ state: 'ok', text: 'oMLX works, 4 models' })),
     createCell('status icon down', createStatusIcon({ state: 'down', text: 'LM Studio is not responding at http://127.0.0.1:1234 (ECONNREFUSED). Start LM Studio or fix its address.' })),
-    createCell('status icon pending', createStatusIcon({ state: 'pending', text: 'Checking…' }))
+    createCell('status icon pending', createStatusIcon({ state: 'pending', text: 'Checking…' })),
+    createCell('status icon pinned', createStatusIcon({ state: 'pinned', text: 'Pinned: it appears in the model picker.' }))
   )
 }
 
@@ -468,7 +469,7 @@ function buildMotion(): HTMLElement {
   const tokens = createElementWithClass('div', 'g-motion-tokens')
   tokens.append(
     createMotionToken('--ds-duration-fast', 'colour and background on hover and focus, row actions, tooltip: 120 ms'),
-    createMotionToken('--ds-duration-base', 'section, tab indicator, dialog, scrim, notice: 180 ms'),
+    createMotionToken('--ds-duration-base', 'section, tab fill, dialog, scrim, notice: 180 ms'),
     createMotionToken('--ds-ease', 'cubic-bezier(0.2, 0, 0, 1), no spring and no bounce')
   )
   const noticeButton = createButton({ label: 'Show a notice' })
@@ -478,7 +479,7 @@ function buildMotion(): HTMLElement {
     showNotice({ text: 'The notice slides up from the bottom.', dismissLabel: 'Dismiss', timeoutMs: 4000 }, noticeFrame)
   })
   const tabs = createTabs({
-    label: 'Sliding indicator',
+    label: 'Selected fill',
     items: [
       { id: 'a', label: 'oMLX' },
       { id: 'b', label: 'LM Studio' },
@@ -489,7 +490,7 @@ function buildMotion(): HTMLElement {
   const rows = createSectionRows()
   return createCells(
     createCell('tokens, all zero under prefers-reduced-motion', tokens, 'g-cell--wide'),
-    createCell('tab indicator: click a tab', tabs.element, 'g-cell--wide'),
+    createCell('tab fill changes colour: click a tab', tabs.element, 'g-cell--wide'),
     createCell('row actions fade in and slide 4 px: hover a row', rows, 'g-cell--wide'),
     createCell('notice slides up', noticeFrame),
     createCell('dialog and scrim fade, dialog scales from 0.98', createLiveDialogButton())

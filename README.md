@@ -83,7 +83,7 @@ literal duration in `components.css`.
 | Tooltip | fade | fast |
 | Dialog | the scrim fades; the dialog fades and scales from 0.98 | base |
 | Notice | slides up 16 px while it fades in | base |
-| Tabs | the selected indicator slides and resizes to the chosen tab; a resize moves it without sliding | base |
+| Tabs | the selected segment changes fill with a plain colour transition; nothing slides | base |
 | Section | the height animates; the chevron rotates 90 degrees | base |
 
 Closing a dialog or a notice is instant.
@@ -95,11 +95,11 @@ Each is a function that returns a DOM element. Names follow the owner's molds: `
 | Component | Call | Notes |
 | --- | --- | --- |
 | Button | `createButton({ label, variant: 'default' \| 'primary', onClick })` | Calm border on both; primary is the accent fill |
-| IconButton | `createIconButton({ label, icon, variant: 'default' \| 'danger', isPressed, onClick })` | `label` is the `aria-label` and the tooltip |
+| IconButton | `createIconButton({ label, icon, variant: 'default' \| 'danger', isPressed, unavailableReason, onClick })` | `label` is the `aria-label` and the tooltip; `unavailableReason` dims the button, ignores clicks and shows the reason as the tooltip, which `isDisabled` cannot |
 | Tooltip | `attachTooltip(host, text, { placement, align })` | Hover after 400 ms, keyboard focus at once, Esc hides |
 | Badge, Status | `createBadge(text)`, `createStatus({ state: 'ok' \| 'down', text })` | Status always has text |
-| Tabs | `createTabs({ label, items, value, onChange, semantics })` | Segmented in a borderless inset track, darker than the panel; the selected segment is lighter and slides; roving tabindex, arrows, Home, End; `semantics: 'radiogroup'` inside forms |
-| StatusIcon | `createStatusIcon({ state: 'ok' \| 'down' \| 'pending', text })` | A green check or red exclamation in a circle; `tooltipAlign: 'end'` for an icon at the right edge; `text` is its `aria-label` and its multi-line tooltip; focusable, so the keyboard opens the tooltip |
+| Tabs | `createTabs({ label, items, value, onChange, semantics })` | Segmented in a borderless inset track, darker than the panel; the selected segment is lighter and changes state in place; roving tabindex, arrows, Home, End; `semantics: 'radiogroup'` inside forms |
+| StatusIcon | `createStatusIcon({ state: 'ok' \| 'down' \| 'pending' \| 'pinned', text })` | A green check, red exclamation, grey ellipsis or grey pin in a circle; `tooltipAlign: 'end'` for an icon at the right edge; `text` is its `aria-label` and its multi-line tooltip; focusable, so the keyboard opens the tooltip |
 | Section | `createSection({ title, meta, actions, content, isExpanded, onToggle })` | Collapsible container; see below |
 | Hint | `createHint({ text })` | Muted note with an info icon, `role="note"`; it never acts |
 | Field, Input | `createField({ label, control, hint, error })`, `createInput(...)` | Binds label, hint and error with `for` and `aria-describedby` |

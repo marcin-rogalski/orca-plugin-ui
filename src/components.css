@@ -111,16 +111,16 @@
   height: var(--ds-size-icon);
 }
 
-.ds-icon-button:is(:hover, :focus-visible, [data-force~='hover'], [data-force~='focus']):not(:disabled) {
+.ds-icon-button:is(:hover, :focus-visible, [data-force~='hover'], [data-force~='focus']):not(:disabled):not([aria-disabled='true']) {
   background: var(--ds-color-hover);
   color: var(--ds-color-foreground);
 }
 
-.ds-icon-button--danger:is(:hover, :focus-visible, [data-force~='hover'], [data-force~='focus']):not(:disabled) {
+.ds-icon-button--danger:is(:hover, :focus-visible, [data-force~='hover'], [data-force~='focus']):not(:disabled):not([aria-disabled='true']) {
   color: var(--ds-color-danger);
 }
 
-.ds-icon-button:is(:active, [data-force~='pressed']):not(:disabled) {
+.ds-icon-button:is(:active, [data-force~='pressed']):not(:disabled):not([aria-disabled='true']) {
   background: var(--ds-color-pressed);
 }
 
@@ -132,6 +132,17 @@
 .ds-icon-button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Dimmed without `opacity`, which would dim the tooltip that explains why. */
+.ds-icon-button[aria-disabled='true'] {
+  border-color: color-mix(in srgb, var(--ds-color-control-border) 50%, transparent);
+  background: color-mix(in srgb, var(--ds-color-surface) 50%, transparent);
+  cursor: default;
+}
+
+.ds-icon-button[aria-disabled='true'] svg {
+  opacity: 0.5;
 }
 
 /* Tooltip */
@@ -293,25 +304,6 @@
   box-shadow: var(--ds-shadow-track);
 }
 
-.ds-tabs__indicator {
-  position: absolute;
-  top: var(--ds-tabs-inset);
-  left: 0;
-  width: var(--ds-tab-width, 0);
-  height: var(--ds-size-segment);
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-color-tab-selected);
-  box-shadow: var(--ds-shadow-segment);
-  transform: translateX(var(--ds-tab-x, 0));
-  pointer-events: none;
-}
-
-.ds-tabs[data-animate] > .ds-tabs__indicator {
-  transition:
-    transform var(--ds-duration-base) var(--ds-ease),
-    width var(--ds-duration-base) var(--ds-ease);
-}
-
 .ds-tab {
   position: relative;
   flex: 1;
@@ -327,7 +319,7 @@
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: var(--ds-transition-colour);
+  transition: var(--ds-transition-colour), box-shadow var(--ds-duration-base) var(--ds-ease);
 }
 
 .ds-tab:is(:hover, [data-force~='hover']):not(:disabled) {
@@ -340,13 +332,14 @@
 }
 
 .ds-tab:is([aria-selected='true'], [aria-checked='true']) {
-  background: transparent;
+  background: var(--ds-color-tab-selected);
+  box-shadow: var(--ds-shadow-segment);
   color: var(--ds-color-selected-foreground);
   font-weight: var(--ds-font-weight-medium);
 }
 
 .ds-tab:is([aria-selected='true'], [aria-checked='true']):is(:hover, [data-force~='hover']):not(:disabled) {
-  background: color-mix(in srgb, var(--ds-color-foreground) 8%, transparent);
+  background: color-mix(in srgb, var(--ds-color-foreground) 8%, var(--ds-color-tab-selected));
 }
 
 .ds-tab:disabled {

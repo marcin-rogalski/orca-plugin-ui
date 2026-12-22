@@ -29,7 +29,6 @@ export function createTabs(options: TabsOptions): TabsHandle {
     role: isRadio ? 'radiogroup' : 'tablist',
     'aria-label': options.label
   })
-  const indicator = createElementWithClass('span', 'ds-tabs__indicator', { 'aria-hidden': 'true' })
   let value = options.value
 
   const tabs = options.items.map((item) => {
@@ -48,20 +47,12 @@ export function createTabs(options: TabsOptions): TabsHandle {
     }
   }
 
-  const placeIndicator = () => {
-    const selected = tabs.find((tab) => tab.dataset.id === value)
-    element.style.setProperty('--ds-tab-x', `${selected?.offsetLeft ?? 0}px`)
-    element.style.setProperty('--ds-tab-width', `${selected?.offsetWidth ?? 0}px`)
-  }
-
   const select = (id: string, shouldFocus: boolean) => {
     const tab = tabs.find((candidate) => candidate.dataset.id === id)
     if (!tab || tab.disabled) return
     const hasChanged = id !== value
     value = id
     render()
-    if (hasChanged) element.setAttribute('data-animate', '')
-    placeIndicator()
     if (shouldFocus) tab.focus()
     if (hasChanged) options.onChange?.(id)
   }
@@ -97,15 +88,8 @@ export function createTabs(options: TabsOptions): TabsHandle {
   })
   for (const tab of tabs) tab.addEventListener('click', () => select(tab.dataset.id as string, false))
 
-  // A resize or first layout moves the indicator without a slide; only a selection change slides.
-  new ResizeObserver(() => {
-    element.removeAttribute('data-animate')
-    placeIndicator()
-  }).observe(element)
-
   render()
-  placeIndicator()
-  element.append(indicator, ...tabs)
+  element.append(...tabs)
   return {
     element,
     getValue: () => value,

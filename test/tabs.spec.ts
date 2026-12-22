@@ -103,13 +103,13 @@ for (const theme of ['dark', 'light'] as const) {
         return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
       }
       const tabs = getComputedStyle(document.querySelector('.ds-tabs')!)
-      const indicator = getComputedStyle(document.querySelector('.ds-tabs__indicator')!)
+      const selected = getComputedStyle(document.querySelector('.ds-tab[aria-selected="true"]')!)
       return {
         borderWidth: tabs.borderTopWidth,
         shadow: tabs.boxShadow,
         track: luminance(tabs.backgroundColor),
         page: luminance(getComputedStyle(document.body).backgroundColor),
-        segment: luminance(indicator.backgroundColor)
+        segment: luminance(selected.backgroundColor)
       }
     })
     expect(measured.borderWidth).toBe('0px')
