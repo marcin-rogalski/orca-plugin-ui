@@ -1,0 +1,6 @@
+node_modules/
+gallery/dist/
+test/dist/
+test-results/
+playwright-report/
+examples/*/panel/dist/

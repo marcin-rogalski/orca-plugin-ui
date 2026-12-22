@@ -1,0 +1,91 @@
+import { expect, openHarness, test } from './fixtures.ts'
+
+test.beforeEach(async ({ page }) => {
+  await openHarness(page)
+  await page.evaluate(() => {
+    const { ds } = window
+    const changes: string[] = []
+    ;(window as unknown as { changes: string[] }).changes = changes
+    const tabs = ds.createTabs({
+      label: 'Kind',
+      value: 'b',
+      items: [
+        { id: 'a', label: 'oMLX' },
+        { id: 'b', label: 'LM Studio' },
+        { id: 'c', label: 'Ollama', isDisabled: true },
+        { id: 'd', label: 'Other' }
+      ],
+      onChange: (id) => changes.push(id)
+    })
+    const before = document.createElement('button')
+    before.textContent = 'Before'
+    const after = document.createElement('button')
+    after.textContent = 'After'
+    document.body.append(before, tabs.element, after)
+  })
+})
+
+const selectedName = (page: import('@playwright/test').Page) =>
+  page.getByRole('tab', { selected: true }).textContent()
+
+test('only the selected tab is in the tab order', async ({ page }) => {
+  await expect(page.getByRole('tab', { name: 'LM Studio' })).toHaveAttribute('tabindex', '0')
+  for (const name of ['oMLX', 'Ollama', 'Other']) {
+    await expect(page.getByRole('tab', { name })).toHaveAttribute('tabindex', '-1')
+  }
+  await page.getByRole('button', { name: 'Before' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('tab', { name: 'LM Studio' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'After' })).toBeFocused()
+})
+
+test('arrow keys move focus and selection, skip a disabled tab and wrap', async ({ page }) => {
+  await page.getByRole('tab', { name: 'LM Studio' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Other' })).toBeFocused()
+  expect(await selectedName(page)).toBe('Other')
+
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'oMLX' })).toBeFocused()
+
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('tab', { name: 'Other' })).toBeFocused()
+  expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual(['d', 'a', 'd'])
+})
+
+test('Home and End select the first and last enabled tab', async ({ page }) => {
+  await page.getByRole('tab', { name: 'LM Studio' }).focus()
+  await page.keyboard.press('End')
+  expect(await selectedName(page)).toBe('Other')
+  await page.keyboard.press('Home')
+  expect(await selectedName(page)).toBe('oMLX')
+})
+
+test('a click selects, and a disabled tab cannot be selected', async ({ page }) => {
+  await page.getByRole('tab', { name: 'oMLX' }).click()
+  expect(await selectedName(page)).toBe('oMLX')
+  await page.getByRole('tab', { name: 'Ollama' }).click({ force: true })
+  expect(await selectedName(page)).toBe('oMLX')
+})
+
+test('the radiogroup form uses radio roles and aria-checked', async ({ page }) => {
+  await page.evaluate(() => {
+    const { ds } = window
+    const group = ds.createTabs({
+      label: 'Choice',
+      semantics: 'radiogroup',
+      value: 'x',
+      items: [
+        { id: 'x', label: 'First' },
+        { id: 'y', label: 'Second' }
+      ]
+    })
+    document.body.append(group.element)
+  })
+  await expect(page.getByRole('radiogroup', { name: 'Choice' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'First' })).toBeChecked()
+  await page.getByRole('radio', { name: 'First' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('radio', { name: 'Second' })).toBeChecked()
+})

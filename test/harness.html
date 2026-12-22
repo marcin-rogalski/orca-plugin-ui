@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Harness</title>
+    <link rel="stylesheet" href="dist/harness.css" />
+    <script>
+      window.cspViolations = []
+      document.addEventListener('securitypolicyviolation', (event) => {
+        window.cspViolations.push(event.violatedDirective + ' ' + event.blockedURI)
+      })
+    </script>
+  </head>
+  <body class="ds-root">
+    <script src="dist/harness.js"></script>
+  </body>
+</html>

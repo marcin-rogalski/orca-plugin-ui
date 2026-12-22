@@ -1,0 +1,35 @@
+{
+  "name": "orca-plugin-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design system for Orca plugin panels, built on the --orca-* theme variables.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui.css": "./src/ui.css",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.ts",
+    "gallery": "npm run build",
+    "contrast": "node scripts/check-contrast.ts",
+    "test": "npm run typecheck && npm run contrast && npm run build && playwright test && npm run typecheck:example",
+    "typecheck:example": "tsc -p examples/panel-plugin"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,78 @@
+/* Semantic tokens mapped from Orca's --orca-* variables, with VS Code Dark+ fallbacks.
+   Components read only --ds-* names. */
+
+:root,
+.ds-scope {
+  color-scheme: dark;
+
+  --ds-color-background: var(--orca-background, #1e1e1e);
+  --ds-color-foreground: var(--orca-foreground, #d4d4d4);
+  --ds-color-foreground-muted: var(--orca-muted-foreground, #acacac);
+  --ds-color-raised: var(--orca-popover, #252526);
+  --ds-color-selected: var(--orca-accent, #404040);
+  --ds-color-selected-foreground: var(--orca-accent-foreground, var(--ds-color-foreground));
+  --ds-color-divider: var(--orca-border, #303031);
+  --ds-color-danger: var(--orca-destructive, #ff6568);
+  --ds-color-ring: var(--orca-ring, #737373);
+  --ds-color-scrim: rgb(0 0 0 / 0.4);
+
+  --ds-font-family-sans: var(--orca-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  --ds-font-family-mono: var(--orca-font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  --ds-font-size-meta: 12px;
+  --ds-font-size-body: 13px;
+  --ds-font-size-title: 14px;
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-medium: 500;
+  --ds-font-weight-strong: 600;
+  --ds-line-height: 1.4;
+
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-6: 24px;
+
+  --ds-radius-control: calc(var(--orca-radius, 0.625rem) - 4px);
+  --ds-radius-container: calc(var(--orca-radius, 0.625rem) - 2px);
+  --ds-radius-dialog: var(--orca-radius, 0.625rem);
+
+  --ds-size-control: 28px;
+  --ds-size-segment: 24px;
+  --ds-size-badge: 20px;
+  --ds-size-row: 36px;
+  --ds-size-icon: 14px;
+
+  --ds-duration: 120ms;
+  --ds-shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.3);
+  --ds-shadow-notice: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
+  --ds-shadow-dialog: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px rgb(0 0 0 / 0.4);
+
+  --ds-row-fade-width: 24px;
+  --ds-tooltip-delay: 400ms;
+  --ds-dialog-width: 420px;
+
+  --ds-color-surface: var(--ds-color-background);
+}
+
+:root.light,
+.ds-scope.light {
+  color-scheme: light;
+}
+
+/* Derived on the element that owns --ds-color-surface, so raised surfaces get their own mixes. */
+:root,
+.ds-scope,
+.ds-raised {
+  --ds-color-hover: color-mix(in srgb, var(--ds-color-foreground) 7%, var(--ds-color-surface));
+  --ds-color-pressed: color-mix(in srgb, var(--ds-color-foreground) 12%, var(--ds-color-surface));
+  --ds-color-control-border: color-mix(in srgb, var(--ds-color-foreground) 24%, var(--ds-color-surface));
+  --ds-color-control-border-hover: color-mix(in srgb, var(--ds-color-foreground) 36%, var(--ds-color-surface));
+  --ds-color-focus-ring: color-mix(in srgb, var(--ds-color-ring) 60%, var(--ds-color-foreground));
+  --ds-color-danger-text: color-mix(in srgb, var(--ds-color-danger) 85%, var(--ds-color-foreground));
+  --ds-color-selected-hover: color-mix(in srgb, var(--ds-color-foreground) 8%, var(--ds-color-selected));
+  --ds-color-selected-pressed: color-mix(in srgb, var(--ds-color-foreground) 14%, var(--ds-color-selected));
+}
+
+.ds-raised {
+  --ds-color-surface: var(--ds-color-raised);
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<style>
+  .ds {
+    --t-bg: var(--background, #1e1e1e);
+    --t-fg: var(--foreground, #d4d4d4);
+    --t-muted-fg: var(--muted-foreground, #acacac);
+    --t-raised: var(--popover, #252526);
+    --t-selected: var(--accent, #404040);
+    --t-hover: color-mix(in srgb, var(--foreground, #d4d4d4) 7%, var(--background, #1e1e1e));
+    --t-divider: var(--border, #303031);
+    --t-control-border: color-mix(in srgb, var(--foreground, #d4d4d4) 24%, var(--background, #1e1e1e));
+    --t-danger: var(--destructive, #f14c4c);
+    --t-ring: var(--ring, #737373);
+    --t-radius: 6px;
+    --t-font: var(--font-sans, Geist, -apple-system, system-ui, sans-serif);
+    --fs-meta: 12px; --fs-body: 13px; --fs-title: 14px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px;
+    --h-control: 28px; --h-row: 36px;
+    font-family: var(--t-font); font-size: var(--fs-body); line-height: 1.4; color: var(--t-fg);
+  }
+  body { margin: 0; background: var(--background, #1e1e1e); color: var(--foreground, #d4d4d4); }
+  .ds * { box-sizing: border-box; }
+  .lead { color: var(--t-muted-fg); margin: 0 0 var(--sp-6); max-width: 760px; }
+  .board { display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: flex-start; }
+  .caption { color: var(--t-muted-fg); font-size: var(--fs-meta); margin: 0 0 var(--sp-2); }
+
+  .panel { position: relative; width: 340px; height: 520px; overflow: hidden; background: var(--t-bg); border: 1px solid var(--t-divider); border-radius: 10px; padding: var(--sp-3) 0; display: flex; flex-direction: column; }
+  .pad { padding: 0 var(--sp-3); }
+
+  .row { display: flex; align-items: center; gap: var(--sp-2); }
+  .grow { flex: 1; min-width: 0; }
+  .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { font-size: var(--fs-meta); color: var(--t-muted-fg); white-space: nowrap; }
+  .title { font-size: var(--fs-title); font-weight: 600; }
+  .strong { font-weight: 500; }
+
+  .btn { height: var(--h-control); padding: 0 var(--sp-3); border-radius: var(--t-radius); font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid var(--t-control-border); background: transparent; color: var(--t-fg); }
+  .btn-primary { background: var(--t-selected); }
+
+  .icon-btn { position: relative; width: var(--h-control); height: var(--h-control); border-radius: var(--t-radius); display: grid; place-items: center; color: var(--t-muted-fg); border: 1px solid var(--t-control-border); background: var(--t-bg); flex: none; }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .icon-btn.is-hover { color: var(--t-fg); background: var(--t-hover); }
+  .icon-btn.is-danger.is-hover { color: var(--t-danger); }
+
+  .tooltip { position: absolute; bottom: calc(100% + 6px); right: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--t-radius); background: var(--t-raised); border: 1px solid var(--t-divider); color: var(--t-fg); font-size: var(--fs-meta); white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+
+  .badge { font-size: var(--fs-meta); padding: 0 var(--sp-2); height: 20px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--t-control-border); color: var(--t-muted-fg); white-space: nowrap; }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); color: var(--t-muted-fg); white-space: nowrap; }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--t-muted-fg); }
+  .status.is-down { color: var(--t-danger); }
+  .status.is-down::before { background: var(--t-danger); }
+
+  .input { height: var(--h-control); border: 1px solid var(--t-control-border); border-radius: var(--t-radius); padding: 0 var(--sp-3); display: flex; align-items: center; }
+  .input.is-focus { outline: 2px solid var(--t-ring); outline-offset: 1px; }
+
+  .tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; border: 1px solid var(--t-control-border); }
+  .tabs > div { flex: 1; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--t-radius); color: var(--t-muted-fg); }
+  .tabs > div.is-on { background: var(--t-selected); color: var(--t-fg); font-weight: 500; }
+
+  .list-head { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3) var(--sp-2); margin-top: var(--sp-6); border-bottom: 1px solid var(--t-divider); min-height: var(--h-control); }
+  .group-label { padding: 0 var(--sp-3); margin: var(--sp-3) 0 var(--sp-1); display: flex; align-items: center; gap: var(--sp-2); }
+
+  .list-row { position: relative; min-height: var(--h-row); display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); }
+  .list-row.is-hover { background: var(--t-hover); }
+  .list-row .info { display: flex; align-items: center; gap: var(--sp-2); }
+  .list-row .actions { position: absolute; top: 0; bottom: 0; right: 0; padding: 0 var(--sp-3) 0 var(--sp-6); display: none; align-items: center; gap: var(--sp-1); background: linear-gradient(to right, transparent, var(--t-hover) var(--sp-6)); }
+  .list-row.is-hover .actions { display: flex; }
+  .list-row.is-hover .info { visibility: hidden; }
+  .list-row.two-line { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+
+  .notice { position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--t-raised); border: 1px solid var(--t-divider); box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.3); }
+
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+  .dialog { position: absolute; left: var(--sp-3); right: var(--sp-3); top: 56px; background: var(--t-raised); border: 1px solid var(--t-divider); border-radius: 10px; padding: var(--sp-4); box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 16px 40px rgba(0,0,0,.4); }
+  .field + .field { margin-top: var(--sp-4); }
+  .field label { display: block; margin-bottom: 6px; font-weight: 500; }
+  .dialog-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-6); }
+
+  .notes { margin-top: var(--sp-6); color: var(--t-muted-fg); max-width: 1100px; padding-left: 18px; }
+  .notes li + li { margin-top: var(--sp-1); }
+</style>
+</head>
+<body>
+<div class="ds">
+<p class="lead">Czwarta wersja. Wiersze pokazują informacje. Po najechaniu przyciski zakrywają je z prawej, bez najechania ich nie widać. Nagłówki list oddziela delikatna linia.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="pin-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89"/><path d="m2 2 20 20"/><path d="M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></symbol>
+</svg>
+
+<div class="board">
+
+<div>
+  <p class="caption">1. Modele. Najechany jest NemoChonk.</p>
+  <div class="panel">
+    <div class="row pad">
+      <span class="title grow">Claude router</span>
+      <span class="icon-btn" aria-label="Odśwież"><svg><use href="#refresh"/></svg></span>
+    </div>
+    <div class="pad" style="margin-top: var(--sp-3)"><div class="tabs"><div class="is-on">Modele</div><div>Providerzy</div></div></div>
+
+    <div class="list-head"><span class="strong grow">Przypięte</span><span class="meta">widoczne w /model</span></div>
+    <div class="list-row">
+      <span class="grow ell">Qwen4-35B-A3B-oQ6e-mtp</span>
+      <span class="info"><span class="badge">haiku</span><span class="meta">51 GB</span></span>
+    </div>
+    <div class="list-row is-hover">
+      <span class="grow ell">NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp</span>
+      <span class="info"><span class="meta">61 GB</span></span>
+      <span class="actions">
+        <span class="icon-btn is-hover" aria-label="Kieruj tu haiku"><svg><use href="#route"/></svg><span class="tooltip">Kieruj tu haiku</span></span>
+        <span class="icon-btn" aria-label="Odepnij"><svg><use href="#pin-off"/></svg></span>
+      </span>
+    </div>
+
+    <div class="list-head"><span class="strong grow">Dostępne</span></div>
+    <div class="group-label meta">oMLX</div>
+    <div class="list-row">
+      <span class="grow ell">Muse-Glimmer-1.5-30B-INT4-Q4_K</span>
+      <span class="info"><span class="meta">17 GB</span></span>
+    </div>
+    <div class="group-label meta">Bez czatu</div>
+    <div class="list-row"><span class="grow ell">whisper-large-v3</span><span class="info"><span class="meta">mowa na tekst</span></span></div>
+    <div class="list-row"><span class="grow ell">Qwen3-TTS-12Hz-1.7B-Base-8bit</span><span class="info"><span class="meta">tekst na mowę</span></span></div>
+
+    <div class="notice">
+      <span class="grow">Nowa wersja routera czeka na restart.</span>
+      <span class="btn">Uruchom ponownie</span>
+    </div>
+  </div>
+</div>
+
+<div>
+  <p class="caption">2. Providerzy. LM Studio to przykład błędu, najechany.</p>
+  <div class="panel">
+    <div class="row pad">
+      <span class="title grow">Claude router</span>
+      <span class="icon-btn" aria-label="Odśwież"><svg><use href="#refresh"/></svg></span>
+    </div>
+    <div class="pad" style="margin-top: var(--sp-3)"><div class="tabs"><div>Modele</div><div class="is-on">Providerzy</div></div></div>
+
+    <div class="list-head"><span class="strong grow">Providerzy</span><span class="icon-btn" aria-label="Dodaj providera"><svg><use href="#plus"/></svg></span></div>
+    <div class="list-row two-line">
+      <div class="grow">
+        <div class="row"><span class="strong">oMLX</span></div>
+        <div class="meta ell">127.0.0.1:8099</div>
+      </div>
+      <span class="info"><span class="badge">domyślny</span><span class="status">7 modeli</span></span>
+    </div>
+    <div class="list-row two-line is-hover">
+      <div class="grow">
+        <div class="row"><span class="strong">LM Studio</span></div>
+        <div class="meta ell">127.0.0.1:1234</div>
+      </div>
+      <span class="info"><span class="status is-down">nie odpowiada</span></span>
+      <span class="actions">
+        <span class="icon-btn" aria-label="Ustaw LM Studio jako domyślny"><svg><use href="#star"/></svg></span>
+        <span class="icon-btn is-danger is-hover" aria-label="Usuń LM Studio"><svg><use href="#trash"/></svg><span class="tooltip">Usuń LM Studio</span></span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div>
+  <p class="caption">3. Dodaj providera, okno modalne</p>
+  <div class="panel">
+    <div class="row pad">
+      <span class="title grow">Claude router</span>
+      <span class="icon-btn"><svg><use href="#refresh"/></svg></span>
+    </div>
+    <div class="pad" style="margin-top: var(--sp-3)"><div class="tabs"><div>Modele</div><div class="is-on">Providerzy</div></div></div>
+    <div class="scrim"></div>
+    <div class="dialog" role="dialog" aria-labelledby="dlg-title">
+      <div class="title" id="dlg-title">Dodaj providera</div>
+      <div class="meta" style="margin-bottom: var(--sp-4)">Serwer z API zgodnym z Anthropic.</div>
+      <div class="field"><label>Rodzaj</label><div class="tabs"><div>oMLX</div><div>LM Studio</div><div class="is-on">Ollama</div><div>Inny</div></div></div>
+      <div class="field"><label>Nazwa</label><div class="input">Ollama</div></div>
+      <div class="field"><label>Adres</label><div class="input is-focus">http://127.0.0.1:11434</div></div>
+      <div style="margin-top: var(--sp-3)"><span class="status">działa, 4 modele</span></div>
+      <div class="dialog-actions">
+        <span class="btn">Sprawdź</span>
+        <span class="grow"></span>
+        <span class="btn">Anuluj</span>
+        <span class="btn btn-primary">Dodaj</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<ul class="notes">
+  <li>Ikona trasy kieruje zapytania Claude Code o model haiku do tego modelu. Model, który obsługuje haiku, ma plakietkę „haiku”. Na nim ta sama ikona przywraca Anthropic.</li>
+  <li>Rozmiary modeli pochodzą z oMLX (estimated_size) dla Twoich modeli. Model wczytany do pamięci dostałby dopisek „w pamięci”; teraz żaden nie jest wczytany.</li>
+</ul>
+</div>
+</body>
+</html>
