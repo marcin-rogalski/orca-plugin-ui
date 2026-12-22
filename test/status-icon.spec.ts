@@ -62,7 +62,7 @@ test('a list row puts its leading icon before the title', async ({ page }) => {
   await openHarness(page)
   await page.evaluate(() => {
     const { ds } = window
-    document.body.append(ds.createList([ds.createListRow({ title: 'oMLX', leading: ds.createStatusIcon({ state: 'ok', text: 'works' }) })]))
+    document.body.append(ds.createList({ rows: [ds.createListRow({ title: 'oMLX', leading: ds.createStatusIcon({ state: 'ok', text: 'works' }) })] }))
   })
   const icon = await page.getByRole('img', { name: 'works' }).boundingBox()
   const title = await page.locator('.ds-list-row__title').boundingBox()

@@ -1,6 +1,8 @@
+import type { ControlSize } from './button'
 import { createElementWithClass, createUniqueId } from './dom'
 
 export type InputOptions = {
+  size?: ControlSize
   value?: string
   placeholder?: string
   name?: string
@@ -11,7 +13,7 @@ export type InputOptions = {
 }
 
 export function createInput(options: InputOptions = {}): HTMLInputElement {
-  const input = createElementWithClass('input', 'ds-input')
+  const input = createElementWithClass('input', 'ds-input', { 'data-size': options.size ?? 'md' })
   input.type = options.type ?? 'text'
   input.value = options.value ?? ''
   input.disabled = options.isDisabled ?? false

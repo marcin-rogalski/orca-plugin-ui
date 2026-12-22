@@ -21,7 +21,7 @@ test('every pair passes: 4.5:1 for text, 3:1 for icons, and the border stays vis
   for (const result of results) expect(result.minimum).toBe(minimumRatios[result.pair.kind])
 })
 
-test('the control border is about 1.9:1 in the owner theme', () => {
+test('the control border is about 1.9:1 in the dark theme', () => {
   const result = checkContrast(sheet, [darkTheme]).find((candidate) => candidate.pair.name === 'control border on background')!
   expect(result.ratio).toBeGreaterThan(1.8)
   expect(result.ratio).toBeLessThan(2)

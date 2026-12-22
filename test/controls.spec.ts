@@ -41,7 +41,7 @@ test('primary is the accent fill and never a white fill', async ({ page }) => {
 
 test('hover and pressed change the fill', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Cancel' })
-  await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(button).toHaveCSS('background-color', await readToken(page, '--ds-color-surface'))
   await button.hover()
   await expect(button).toHaveCSS('background-color', await readToken(page, '--ds-color-hover'))
   await page.mouse.down()
@@ -70,7 +70,7 @@ test('a danger icon button turns red on hover and a pressed toggle takes the acc
   const danger = page.getByRole('button', { name: 'Delete' })
   await expect(danger).toHaveCSS('color', await readToken(page, '--ds-color-foreground-muted'))
   await danger.hover()
-  await expect(danger).toHaveCSS('color', await readToken(page, '--ds-color-danger'))
+  await expect(danger).toHaveCSS('color', await readToken(page, '--ds-color-danger-text'))
   const pinned = page.getByRole('button', { name: 'Pinned' })
   await expect(pinned).toHaveAttribute('aria-pressed', 'true')
   await expect(pinned).toHaveCSS('background-color', await readToken(page, '--ds-color-selected'))
@@ -93,8 +93,8 @@ test('only the three sizes and three weights are used by the components', async 
     const { ds } = window
     document.body.append(
       ds.createListHead({ title: 'Head', meta: 'meta' }),
-      ds.createListGroupLabel('Group'),
-      ds.createList([ds.createListRow({ title: 'Row', subtitle: 'sub', info: [ds.createBadge('b'), ds.createStatus({ state: 'ok', text: 'ok' })] })]),
+      ds.createListGroupLabel({ text: 'Group' }),
+      ds.createList({ rows: [ds.createListRow({ title: 'Row', subtitle: 'sub', info: [ds.createBadge({ text: 'b' }), ds.createStatus({ state: 'ok', text: 'ok' })] })] }),
       ds.createField({ label: 'Name', control: ds.createInput({ value: 'x' }) })
     )
   })
@@ -111,4 +111,32 @@ test('only the three sizes and three weights are used by the components', async 
   })
   expect(used.sizes.every((size) => ['12px', '13px', '14px'].includes(size))).toBe(true)
   expect(used.weights.every((weight) => ['400', '500', '600'].includes(weight))).toBe(true)
+})
+
+test('buttons, icon buttons and inputs share the control heights by size', async ({ page }) => {
+  await page.evaluate(() => {
+    const { ds } = window
+    document.body.append(
+      ds.createButton({ label: 'Small button', size: 'sm' }),
+      ds.createIconButton({ label: 'Small icon', icon: 'plus', size: 'sm' }),
+      ds.createInput({ placeholder: 'small input', size: 'sm' })
+    )
+  })
+  const heights = { md: '28px', sm: '24px' }
+  for (const [name, height] of [['Cancel', heights.md], ['Delete', heights.md], ['Small button', heights.sm], ['Small icon', heights.sm]] as const) {
+    await expect(page.getByRole('button', { name })).toHaveCSS('height', height)
+  }
+  await expect(page.getByRole('button', { name: 'Small icon' })).toHaveCSS('width', heights.sm)
+  await expect(page.getByRole('button', { name: 'Delete' })).toHaveCSS('width', heights.md)
+  await expect(page.getByPlaceholder('small input')).toHaveCSS('height', heights.sm)
+  await expect(page.getByRole('button', { name: 'Small icon' }).locator('svg')).toHaveCSS('width', '12px')
+  await expect(page.getByRole('button', { name: 'Delete' }).locator('svg')).toHaveCSS('width', '14px')
+})
+
+test('a danger button turns red on hover, like the danger icon button', async ({ page }) => {
+  await page.evaluate(() => document.body.append(window.ds.createButton({ label: 'Remove', variant: 'danger' })))
+  const button = page.getByRole('button', { name: 'Remove' })
+  await expect(button).toHaveCSS('color', await readToken(page, '--ds-color-foreground'))
+  await button.hover()
+  await expect(button).toHaveCSS('color', await readToken(page, '--ds-color-danger-text'))
 })

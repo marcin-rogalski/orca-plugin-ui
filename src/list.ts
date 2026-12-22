@@ -12,24 +12,28 @@ export function createListHead(options: ListHeadOptions): HTMLDivElement {
   const title = createElementWithClass('h2', 'ds-list-head__title')
   title.textContent = options.title
   head.append(title)
-  if (options.meta) {
-    const meta = createElementWithClass('span', 'ds-meta')
-    meta.textContent = options.meta
-    head.append(meta)
-  }
+  if (options.meta) head.append(createMeta({ text: options.meta }))
   if (options.actions) head.append(...options.actions)
   return head
 }
 
-export function createListGroupLabel(text: string): HTMLHeadingElement {
+export type ListGroupLabelOptions = {
+  text: string
+}
+
+export function createListGroupLabel(options: ListGroupLabelOptions): HTMLHeadingElement {
   const label = createElementWithClass('h3', 'ds-list-group-label')
-  label.textContent = text
+  label.textContent = options.text
   return label
 }
 
-export function createList(rows: HTMLElement[]): HTMLDivElement {
+export type ListOptions = {
+  rows: HTMLElement[]
+}
+
+export function createList(options: ListOptions): HTMLDivElement {
   const list = createElementWithClass('div', 'ds-list', { role: 'list' })
-  list.append(...rows)
+  list.append(...options.rows)
   return list
 }
 
@@ -52,7 +56,7 @@ export function createListRow(options: ListRowOptions): HTMLDivElement {
     { role: 'listitem' }
   )
   const text = createElementWithClass('div', 'ds-list-row__text')
-  const title = createElementWithClass('span', 'ds-list-row__title')
+  const title = createElementWithClass('span', 'ds-list-row__title ds-ellipsis')
   title.textContent = options.title
   text.append(title)
   if (options.subtitle) {
@@ -75,8 +79,12 @@ export function createListRow(options: ListRowOptions): HTMLDivElement {
   return row
 }
 
-export function createMeta(text: string): HTMLSpanElement {
+export type MetaOptions = {
+  text: string
+}
+
+export function createMeta(options: MetaOptions): HTMLSpanElement {
   const meta = createElementWithClass('span', 'ds-meta')
-  meta.textContent = text
+  meta.textContent = options.text
   return meta
 }

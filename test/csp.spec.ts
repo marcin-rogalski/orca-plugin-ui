@@ -30,7 +30,7 @@ test('every component works under the policy with no violations', async ({ page 
       ds.createIconButton({ label: 'Route', icon: 'route' }),
       ds.createTabs({ label: 'View', value: 'a', items: [{ id: 'a', label: 'One' }, { id: 'b', label: 'Two' }] }).element,
       ds.createListHead({ title: 'Head' }),
-      ds.createList([ds.createListRow({ title: 'Row', info: [ds.createBadge('b'), ds.createStatus({ state: 'down', text: 'down' })] })]),
+      ds.createList({ rows: [ds.createListRow({ title: 'Row', info: [ds.createBadge({ text: 'b' }), ds.createStatus({ state: 'down', text: 'down' })] })] }),
       ds.createSection({ title: 'Section', content: [ds.createHint({ text: 'Hint' })] }).element
     )
     ds.showNotice({ text: 'Notice', dismissLabel: 'Dismiss' })

@@ -1,5 +1,6 @@
 import { createElementWithClass, createUniqueId } from './dom'
 import { createIcon } from './icons'
+import { createMeta } from './list'
 
 export type SectionOptions = {
   title: string
@@ -34,11 +35,7 @@ export function createSection(options: SectionOptions): SectionHandle {
   const title = createElementWithClass('span', 'ds-section__title')
   title.textContent = options.title
   toggleButton.append(chevron, title)
-  if (options.meta) {
-    const meta = createElementWithClass('span', 'ds-meta')
-    meta.textContent = options.meta
-    toggleButton.append(meta)
-  }
+  if (options.meta) toggleButton.append(createMeta({ text: options.meta }))
   heading.append(toggleButton)
   header.append(heading)
   if (options.actions && options.actions.length > 0) {

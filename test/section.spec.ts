@@ -14,10 +14,12 @@ async function mountSection(page: Page, options: { isExpanded?: boolean } = {}) 
       isExpanded,
       actions: [ds.createIconButton({ label: 'Add pinned model', icon: 'plus' })],
       content: [
-        ds.createList([
-          ds.createListRow({ title: 'Qwen4-35B', info: [ds.createMeta('51 GB')], actions: [ds.createIconButton({ label: 'Unpin Qwen4', icon: 'pin-off' })] }),
-          ds.createListRow({ title: 'Nemo-95B', info: [ds.createMeta('61 GB')] })
-        ])
+        ds.createList({
+          rows: [
+            ds.createListRow({ title: 'Qwen4-35B', info: [ds.createMeta({ text: '51 GB' })], actions: [ds.createIconButton({ label: 'Unpin Qwen4', icon: 'pin-off' })] }),
+            ds.createListRow({ title: 'Nemo-95B', info: [ds.createMeta({ text: '61 GB' })] })
+          ]
+        })
       ],
       onToggle: (next) => toggles.push(next)
     })
@@ -203,12 +205,14 @@ test('a long row title truncates inside a narrow section and its info stays whol
     const section = ds.createSection({
       title: 'Pinned',
       content: [
-        ds.createList([
-          ds.createListRow({
-            title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp-with-a-very-long-name',
-            info: [ds.createBadge('haiku'), ds.createMeta('in memory'), ds.createMeta('51 GB')]
-          })
-        ])
+        ds.createList({
+          rows: [
+            ds.createListRow({
+              title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp-with-a-very-long-name',
+              info: [ds.createBadge({ text: 'haiku' }), ds.createMeta({ text: 'in memory' }), ds.createMeta({ text: '51 GB' })]
+            })
+          ]
+        })
       ]
     })
     frame.append(section.element)

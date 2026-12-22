@@ -6,14 +6,14 @@ test.beforeEach(async ({ page }) => {
     const { ds } = window
     const withActions = ds.createListRow({
       title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
-      info: [ds.createMeta('61 GB')],
+      info: [ds.createMeta({ text: '61 GB' })],
       actions: [
         ds.createIconButton({ label: 'Route haiku here', icon: 'route' }),
         ds.createIconButton({ label: 'Unpin', icon: 'pin-off' })
       ]
     })
-    const withoutActions = ds.createListRow({ title: 'whisper-large-v3', info: [ds.createMeta('speech to text')] })
-    document.body.append(ds.createListHead({ title: 'Pinned' }), ds.createList([withActions, withoutActions]))
+    const withoutActions = ds.createListRow({ title: 'whisper-large-v3', info: [ds.createMeta({ text: 'speech to text' })] })
+    document.body.append(ds.createListHead({ title: 'Pinned' }), ds.createList({ rows: [withActions, withoutActions] }))
   })
 })
 

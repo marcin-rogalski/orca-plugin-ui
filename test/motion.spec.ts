@@ -18,13 +18,15 @@ async function mountEverything(page: Page) {
     const section = ds.createSection({
       title: 'Pinned',
       content: [
-        ds.createList([
-          ds.createListRow({
-            title: 'Qwen4-35B',
-            info: [ds.createMeta('51 GB')],
-            actions: [ds.createIconButton({ label: 'Unpin Qwen4', icon: 'pin-off' })]
-          })
-        ])
+        ds.createList({
+          rows: [
+            ds.createListRow({
+              title: 'Qwen4-35B',
+              info: [ds.createMeta({ text: '51 GB' })],
+              actions: [ds.createIconButton({ label: 'Unpin Qwen4', icon: 'pin-off' })]
+            })
+          ]
+        })
       ]
     })
     const opener = ds.createButton({ label: 'Open' })
@@ -61,7 +63,7 @@ test.describe('with motion allowed', () => {
   })
 
   test('colour and background transitions run on hover for controls, tabs and rows', async ({ page }) => {
-    for (const selector of ['.ds-button', '.ds-icon-button', '.ds-tab', '.ds-list-row', '.ds-section__toggle']) {
+    for (const selector of ['.ds-button', '.ds-button--icon', '.ds-tab', '.ds-list-row', '.ds-section__toggle']) {
       expect(await readStyle(page, selector, 'transition-duration'), selector).toContain('0.12s')
       expect(await readStyle(page, selector, 'transition-property'), selector).toMatch(/background-color/)
     }

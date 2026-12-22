@@ -57,15 +57,19 @@ export function createTabs(options: TabsOptions): TabsHandle {
     if (hasChanged) options.onChange?.(id)
   }
 
+  const listEnabledTabs = () => tabs.filter((tab) => !tab.disabled)
+
+  const selectTab = (tab: HTMLButtonElement | undefined) => {
+    if (tab) select(tab.dataset.id as string, true)
+  }
+
   const moveSelection = (step: 1 | -1) => {
-    const enabled = tabs.filter((tab) => !tab.disabled)
+    const enabled = listEnabledTabs()
     const currentIndex = enabled.findIndex((tab) => tab.dataset.id === value)
-    const next = enabled[(currentIndex + step + enabled.length) % enabled.length]
-    if (next) select(next.dataset.id as string, true)
+    selectTab(enabled[(currentIndex + step + enabled.length) % enabled.length])
   }
 
   element.addEventListener('keydown', (event) => {
-    const enabled = tabs.filter((tab) => !tab.disabled)
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
@@ -76,10 +80,10 @@ export function createTabs(options: TabsOptions): TabsHandle {
         moveSelection(-1)
         break
       case 'Home':
-        if (enabled[0]) select(enabled[0].dataset.id as string, true)
+        selectTab(listEnabledTabs()[0])
         break
       case 'End':
-        if (enabled.length > 0) select(enabled[enabled.length - 1]!.dataset.id as string, true)
+        selectTab(listEnabledTabs().at(-1))
         break
       default:
         return

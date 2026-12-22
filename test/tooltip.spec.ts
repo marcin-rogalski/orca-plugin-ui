@@ -87,8 +87,27 @@ test('an unavailable button looks disabled, ignores clicks and explains why in i
   await expect.poll(() => button.locator('.ds-tooltip').evaluate((element) => getComputedStyle(element).opacity)).toBe('1')
   await button.click({ force: true })
   expect(await page.evaluate(() => (window as unknown as { clicks: number }).clicks)).toBe(0)
-  expect(await button.locator('svg').evaluate((element) => getComputedStyle(element).opacity)).toBe('0.5')
+  expect(await button.evaluate((element) => getComputedStyle(element).color), 'the icon is dimmed through its colour').toMatch(/ 0\.5\)$/)
   expect(await button.evaluate((element) => getComputedStyle(element).opacity), 'the tooltip must not be dimmed with the button').toBe('1')
   await button.focus()
   await expect(button.locator('.ds-tooltip')).toBeVisible()
+})
+
+test('a text button takes the same unavailable reason and ignores clicks', async ({ page }) => {
+  await page.evaluate(() => {
+    ;(window as unknown as { clicks: number }).clicks = 0
+    document.body.append(
+      window.ds.createButton({
+        label: 'Restart',
+        unavailableReason: 'Wait for the running requests.',
+        onClick: () => (window as unknown as { clicks: number }).clicks++
+      })
+    )
+  })
+  const button = page.getByRole('button', { name: 'Restart', exact: true })
+  await expect(button).toHaveAttribute('aria-disabled', 'true')
+  await button.hover()
+  await expect(button.locator('.ds-tooltip')).toHaveText('Wait for the running requests.')
+  await button.click({ force: true })
+  expect(await page.evaluate(() => (window as unknown as { clicks: number }).clicks)).toBe(0)
 })

@@ -20,6 +20,7 @@ import {
   createTabs,
   showNotice,
   attachTooltip,
+  type ControlVariant,
   type DialogHandle
 } from '../src/index.ts'
 import { createElementWithClass } from '../src/dom.ts'
@@ -95,12 +96,12 @@ function createModelsFrame(): HTMLElement {
   const rows = [
     createListRow({
       title: 'Qwen4-35B-A3B-oQ6e-mtp',
-      info: [createBadge('haiku'), createMeta('51 GB')]
+      info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })]
     }),
     withForce(
       createListRow({
         title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
-        info: [createMeta('61 GB')],
+        info: [createMeta({ text: '61 GB' })],
         actions: [routeButton, createIconButton({ label: 'Unpin', icon: 'pin-off' })]
       }),
       'hover'
@@ -110,15 +111,17 @@ function createModelsFrame(): HTMLElement {
     createPanelHeader(),
     createMainTabs('models'),
     createListHead({ title: 'Pinned', meta: 'visible in /model' }),
-    createList(rows),
+    createList({ rows }),
     createListHead({ title: 'Available' }),
-    createListGroupLabel('oMLX'),
-    createList([createListRow({ title: 'Muse-Glimmer-1.5-30B-INT4-Q4_K', info: [createMeta('17 GB')] })]),
-    createListGroupLabel('Without chat'),
-    createList([
-      createListRow({ title: 'whisper-large-v3', info: [createMeta('speech to text')] }),
-      createListRow({ title: 'Qwen3-TTS-12Hz-1.7B-Base-8bit', info: [createMeta('text to speech')] })
-    ])
+    createListGroupLabel({ text: 'oMLX' }),
+    createList({ rows: [createListRow({ title: 'Muse-Glimmer-1.5-30B-INT4-Q4_K', info: [createMeta({ text: '17 GB' })] })] }),
+    createListGroupLabel({ text: 'Without chat' }),
+    createList({
+      rows: [
+        createListRow({ title: 'whisper-large-v3', info: [createMeta({ text: 'speech to text' })] }),
+        createListRow({ title: 'Qwen3-TTS-12Hz-1.7B-Base-8bit', info: [createMeta({ text: 'text to speech' })] })
+      ]
+    })
   )
   frame.append(
     createNotice({
@@ -141,22 +144,24 @@ function createProvidersFrame(): HTMLElement {
       title: 'Providers',
       actions: [createIconButton({ label: 'Add provider', icon: 'plus', tooltip: { align: 'end' } })]
     }),
-    createList([
-      createListRow({
-        title: 'oMLX',
-        subtitle: '127.0.0.1:8099',
-        info: [createBadge('default'), createStatus({ state: 'ok', text: '7 models' })]
-      }),
-      withForce(
+    createList({
+      rows: [
         createListRow({
-          title: 'LM Studio',
-          subtitle: '127.0.0.1:1234',
-          info: [createStatus({ state: 'down', text: 'not responding' })],
-          actions: [createIconButton({ label: 'Make LM Studio the default', icon: 'star' }), deleteButton]
+          title: 'oMLX',
+          subtitle: '127.0.0.1:8099',
+          info: [createBadge({ text: 'default' }), createStatus({ state: 'ok', text: '7 models' })]
         }),
-        'hover'
-      )
-    ])
+        withForce(
+          createListRow({
+            title: 'LM Studio',
+            subtitle: '127.0.0.1:1234',
+            info: [createStatus({ state: 'down', text: 'not responding' })],
+            actions: [createIconButton({ label: 'Make LM Studio the default', icon: 'star' }), deleteButton]
+          }),
+          'hover'
+        )
+      ]
+    })
   )
 }
 
@@ -193,7 +198,7 @@ function createProviderDialog(container?: HTMLElement): DialogHandle {
 function createDialogFrame(): HTMLElement {
   const frame = createFrame(createPanelHeader(), createMainTabs('providers'))
   const dialog = createProviderDialog()
-  frame.append(createElementWithClass('div', 'ds-scrim'), dialog.element)
+  frame.append(createElementWithClass('div', 'g-scrim'), dialog.element)
   dialog.element.show()
   withForce(dialog.element.querySelectorAll<HTMLElement>('.ds-input')[1]!, 'focus')
   return frame
@@ -265,12 +270,19 @@ function buildTokens(): HTMLElement {
 
 function buildButtons(): HTMLElement {
   const states = ['rest', 'hover', 'focus', 'pressed', 'disabled'] as const
-  const create = (variant: 'default' | 'primary', state: (typeof states)[number]) => {
-    const button = createButton({ label: variant === 'primary' ? 'Add' : 'Cancel', variant, isDisabled: state === 'disabled' })
+  const labels = { default: 'Cancel', primary: 'Add', danger: 'Remove' } as const
+  const create = (variant: ControlVariant, state: (typeof states)[number]) => {
+    const button = createButton({ label: labels[variant], variant, isDisabled: state === 'disabled' })
     if (state !== 'rest' && state !== 'disabled') withForce(button, state)
     return createCell(`${variant}, ${state}`, button)
   }
-  return createCells(...(['default', 'primary'] as const).flatMap((variant) => states.map((state) => create(variant, state))))
+  const unavailable = createButton({ label: 'Restart', unavailableReason: 'Wait for the running requests to finish.' })
+  return createCells(
+    ...(['default', 'primary', 'danger'] as const).flatMap((variant) => states.map((state) => create(variant, state))),
+    createCell('size sm', createButton({ label: 'Check', size: 'sm' })),
+    createCell('toggle, aria-pressed', createButton({ label: 'Filter', isPressed: true })),
+    createCell('unavailable, with the reason as its tooltip', unavailable, 'g-cell--tooltip')
+  )
 }
 
 function buildIconButtons(): HTMLElement {
@@ -288,8 +300,21 @@ function buildIconButtons(): HTMLElement {
     })
   )
   const toggle = createIconButton({ label: 'Pinned', icon: 'pin', isPressed: true })
+  const small = createIconButton({ label: 'Edit', icon: 'edit', size: 'sm' })
+  const unavailable = createIconButton({
+    label: 'Delete',
+    icon: 'trash',
+    variant: 'danger',
+    unavailableReason: 'The default provider cannot be deleted.'
+  })
   const live = createIconButton({ label: 'Hover or tab to me', icon: 'edit' })
-  return createCells(...cells, createCell('toggle, aria-pressed', toggle), createCell('live, with tooltip', live, 'g-cell--tooltip'))
+  return createCells(
+    ...cells,
+    createCell('toggle, aria-pressed', toggle),
+    createCell('size sm', small),
+    createCell('unavailable, with the reason as its tooltip', unavailable, 'g-cell--tooltip'),
+    createCell('live, with tooltip', live, 'g-cell--tooltip')
+  )
 }
 
 function buildTooltips(): HTMLElement {
@@ -304,7 +329,7 @@ function buildTooltips(): HTMLElement {
 
 function buildBadgesAndStatus(): HTMLElement {
   return createCells(
-    createCell('badge', createBadge('haiku')),
+    createCell('badge', createBadge({ text: 'haiku' })),
     createCell('status ok', createStatus({ state: 'ok', text: 'reachable, 4 models' })),
     createCell('status down', createStatus({ state: 'down', text: 'not responding' })),
     createCell('status icon ok', createStatusIcon({ state: 'ok', text: 'oMLX works, 4 models' })),
@@ -364,39 +389,41 @@ function buildLists(): HTMLElement {
   const liveRows = createFrame(
     createPanelHeader(),
     createListHead({ title: 'Live rows', meta: 'hover, or tab to a row' }),
-    createList([
-      createListRow({
-        title: 'First model with a long name that truncates before the information',
-        info: [createBadge('haiku'), createMeta('51 GB')],
-        actions: [createIconButton({ label: 'Route haiku here', icon: 'route' }), createIconButton({ label: 'Unpin', icon: 'pin-off' })]
-      }),
-      createListRow({
-        title: 'Second model',
-        info: [createMeta('17 GB')],
-        actions: [createIconButton({ label: 'Pin', icon: 'pin' })]
-      }),
-      createListRow({ title: 'A row without actions', info: [createMeta('speech to text')] })
-    ])
+    createList({
+      rows: [
+        createListRow({
+          title: 'First model with a long name that truncates before the information',
+          info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })],
+          actions: [createIconButton({ label: 'Route haiku here', icon: 'route' }), createIconButton({ label: 'Unpin', icon: 'pin-off' })]
+        }),
+        createListRow({
+          title: 'Second model',
+          info: [createMeta({ text: '17 GB' })],
+          actions: [createIconButton({ label: 'Pin', icon: 'pin' })]
+        }),
+        createListRow({ title: 'A row without actions', info: [createMeta({ text: 'speech to text' })] })
+      ]
+    })
   )
   frames.append(createModelsFrame(), createProvidersFrame(), liveRows)
   return frames
 }
 
 function buildNotices(): HTMLElement {
-  const frame = (text: string, tone: 'info' | 'danger', withDismiss: boolean) => {
+  const frame = (text: string, variant: 'default' | 'danger', withDismiss: boolean) => {
     const container = createFrame(createPanelHeader(), createListHead({ title: 'Content stays put' }))
     container.append(
       createNotice({
         text,
-        tone,
-        action: tone === 'info' ? { label: 'Restart', onClick: () => undefined } : undefined,
+        variant,
+        action: variant === 'default' ? { label: 'Restart', onClick: () => undefined } : undefined,
         dismissLabel: withDismiss ? 'Dismiss' : undefined
       }).element
     )
     return container
   }
   return createCells(
-    createCell('info with an action', frame('A new router version is waiting for a restart.', 'info', false)),
+    createCell('default with an action', frame('A new router version is waiting for a restart.', 'default', false)),
     createCell('danger with dismiss', frame('The router did not answer.', 'danger', true))
   )
 }
@@ -409,14 +436,16 @@ function buildDialogs(): HTMLElement {
 }
 
 function createSectionRows(): HTMLElement {
-  return createList([
-    createListRow({ title: 'Qwen4-35B-A3B-oQ6e-mtp', info: [createBadge('haiku'), createMeta('51 GB')] }),
-    createListRow({
-      title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
-      info: [createMeta('61 GB')],
-      actions: [createIconButton({ label: 'Unpin', icon: 'pin-off' })]
-    })
-  ])
+  return createList({
+    rows: [
+      createListRow({ title: 'Qwen4-35B-A3B-oQ6e-mtp', info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })] }),
+      createListRow({
+        title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
+        info: [createMeta({ text: '61 GB' })],
+        actions: [createIconButton({ label: 'Unpin', icon: 'pin-off' })]
+      })
+    ]
+  })
 }
 
 function createDemoSection(title: string, isExpanded: boolean) {
@@ -508,7 +537,7 @@ const sections: Section[] = [
   { title: 'Tabs', note: 'Segmented control with a roving tabindex. Arrow keys move and select, Home and End jump, disabled tabs are skipped.', build: buildTabs },
   { title: 'Field and Input', note: 'The label is bound to the input; hint and error are announced through aria-describedby.', build: buildFields },
   { title: 'ListHead, ListGroupLabel and ListRow', note: 'The row shows information on the right. Hover or keyboard focus covers it with the action buttons through a gradient.', build: buildLists },
-  { title: 'Section', note: 'A collapsible container with a raised fill and a border. The header button carries aria-expanded and aria-controls; collapsed content leaves the accessibility tree.', build: buildSections },
+  { title: 'Section', note: 'A collapsible container with a subtle fill and no border. The header button carries aria-expanded and aria-controls; collapsed content leaves the accessibility tree.', build: buildSections },
   { title: 'Hint', note: 'A muted note with an info icon. It explains and never acts.', build: buildHints },
   { title: 'Motion', note: 'Two durations and one ease-out. Under prefers-reduced-motion every transition and animation is instant.', build: buildMotion },
   { title: 'Notice', note: 'Floats over the bottom of the panel. The content behind it does not move.', build: buildNotices },
@@ -539,7 +568,15 @@ function fillResolvedColours(scope: HTMLElement): void {
   }
 }
 
+const themeFilter = new URLSearchParams(location.search).get('theme')
+const visibleThemes = themes.filter((theme) => themeFilter === null || theme.name === themeFilter)
+
 function renderGallery(): void {
+  const [singleTheme] = visibleThemes
+  if (visibleThemes.length === 1 && singleTheme) {
+    document.documentElement.className = singleTheme.colourScheme
+    for (const [name, value] of Object.entries(singleTheme.variables)) document.documentElement.style.setProperty(name, value)
+  }
   const root = document.getElementById('gallery')!
   const page = createElementWithClass('div', 'g-page')
   const header = createElementWithClass('header', '')
@@ -551,8 +588,8 @@ function renderGallery(): void {
   for (const section of sections) {
     const element = createElementWithClass('section', 'g-section', { id: section.title.toLowerCase().replace(/[^a-z]+/g, '-') })
     element.append(createTextElement('h2', '', section.title), createTextElement('p', '', section.note))
-    const columns = createElementWithClass('div', 'g-columns')
-    for (const theme of themes) {
+    const columns = createElementWithClass('div', visibleThemes.length > 1 ? 'g-columns' : 'g-columns g-columns--single')
+    for (const theme of visibleThemes) {
       const scope = createElementWithClass('div', '', { 'data-theme': theme.name })
       applyTheme(scope, theme)
       scope.append(createTextElement('p', 'g-theme-name', themeLabels[theme.name]), section.build())

@@ -1,8 +1,12 @@
 import { createElementWithClass } from './dom'
 
-export function createBadge(text: string): HTMLSpanElement {
+export type BadgeOptions = {
+  text: string
+}
+
+export function createBadge(options: BadgeOptions): HTMLSpanElement {
   const badge = createElementWithClass('span', 'ds-badge')
-  badge.textContent = text
+  badge.textContent = options.text
   return badge
 }
 

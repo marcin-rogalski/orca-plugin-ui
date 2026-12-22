@@ -8,7 +8,7 @@ export type NoticeHandle = {
 
 export type NoticeOptions = {
   text: string
-  tone?: 'info' | 'danger'
+  variant?: 'default' | 'danger'
   action?: { label: string; onClick: (notice: NoticeHandle) => void }
   /** Adds a close icon button; the text is its label and tooltip. */
   dismissLabel?: string
@@ -17,12 +17,11 @@ export type NoticeOptions = {
 }
 
 export function createNotice(options: NoticeOptions): NoticeHandle {
-  const tone = options.tone ?? 'info'
-  const element = createElementWithClass(
-    'div',
-    tone === 'danger' ? 'ds-raised ds-notice ds-notice--danger' : 'ds-raised ds-notice',
-    { role: tone === 'danger' ? 'alert' : 'status' }
-  )
+  const variant = options.variant ?? 'default'
+  const element = createElementWithClass('div', 'ds-raised ds-notice', {
+    role: variant === 'danger' ? 'alert' : 'status',
+    'data-variant': variant
+  })
   const text = createElementWithClass('span', 'ds-notice__text')
   text.textContent = options.text
   element.append(text)
@@ -38,9 +37,7 @@ export function createNotice(options: NoticeOptions): NoticeHandle {
   const { action } = options
   if (action) element.append(createButton({ label: action.label, onClick: () => action.onClick(handle) }))
   if (options.dismissLabel) {
-    element.append(
-      createIconButton({ label: options.dismissLabel, icon: 'close', onClick: handle.dismiss, tooltip: { align: 'end' } })
-    )
+    element.append(createIconButton({ label: options.dismissLabel, icon: 'close', onClick: handle.dismiss }))
   }
   if (options.timeoutMs !== undefined) timer = setTimeout(handle.dismiss, options.timeoutMs)
   return handle

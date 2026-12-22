@@ -14,9 +14,9 @@ export type ContrastPair = {
 export const minimumRatios: Record<ContrastKind, number> = {
   text: 4.5,
   icon: 3,
-  // The owner chose a calm border; this floor only stops it from vanishing.
+  // A calm border is a design decision; this floor only stops it from vanishing.
   border: 1.5,
-  // The owner chose a calm boundary for a Section: a fill barely off the background and no border.
+  // A Section has a fill barely off the background and no border, so the fill alone is its boundary.
   surface: 1.05
 }
 
@@ -49,6 +49,7 @@ export const contrastPairs: ContrastPair[] = [
   { name: 'danger text on hovered row in a section', kind: 'text', foreground: dangerText, background: '--ds-color-hover', surface: 'section' },
   { name: 'meta text on the tab track', kind: 'text', foreground: muted, background: '--ds-color-track' },
   { name: 'selected tab text on its segment', kind: 'text', foreground: '--ds-color-selected-foreground', background: '--ds-color-tab-selected' },
+  { name: 'selected tab text on its hovered segment', kind: 'text', foreground: '--ds-color-selected-foreground', background: '--ds-color-tab-selected-hover' },
   { name: 'meta text on a tab in dialog', kind: 'text', foreground: muted, background: '--ds-color-raised', surface: 'raised' },
 
   { name: 'icon on background', kind: 'icon', foreground: muted, background: '--ds-color-background' },
@@ -62,8 +63,8 @@ export const contrastPairs: ContrastPair[] = [
   { name: 'danger icon on hovered row in a section', kind: 'icon', foreground: danger, background: '--ds-color-hover', surface: 'section' },
   { name: 'icon in dialog and notice', kind: 'icon', foreground: muted, background: '--ds-color-raised', surface: 'raised' },
   { name: 'hovered icon on hovered button', kind: 'icon', foreground: fg, background: '--ds-color-hover' },
-  { name: 'danger icon on hovered button', kind: 'icon', foreground: danger, background: '--ds-color-hover' },
-  { name: 'danger icon on hovered button in dialog', kind: 'icon', foreground: danger, background: '--ds-color-hover', surface: 'raised' },
+  { name: 'danger text on hovered button', kind: 'text', foreground: dangerText, background: '--ds-color-hover' },
+  { name: 'danger text on hovered button in dialog', kind: 'text', foreground: dangerText, background: '--ds-color-hover', surface: 'raised' },
   { name: 'pressed toggle icon on accent fill', kind: 'icon', foreground: '--ds-color-selected-foreground', background: '--ds-color-selected' },
   { name: 'focus ring on background', kind: 'icon', foreground: '--ds-color-focus-ring', background: '--ds-color-background' },
   { name: 'focus ring on hovered row', kind: 'icon', foreground: '--ds-color-focus-ring', background: '--ds-color-hover' },

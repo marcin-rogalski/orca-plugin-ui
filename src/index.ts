@@ -1,5 +1,12 @@
-export { createBadge, createStatus, type StatusOptions } from './badge'
-export { createButton, createIconButton, type ButtonOptions, type IconButtonOptions } from './button'
+export { createBadge, createStatus, type BadgeOptions, type StatusOptions } from './badge'
+export {
+  createButton,
+  createIconButton,
+  type ButtonOptions,
+  type ControlSize,
+  type ControlVariant,
+  type IconButtonOptions
+} from './button'
 export { createDialog, type DialogHandle, type DialogOptions } from './dialog'
 export { createField, createInput, type FieldOptions, type InputOptions } from './field'
 export { createHint, type HintOptions } from './hint'
@@ -10,8 +17,11 @@ export {
   createListHead,
   createListRow,
   createMeta,
+  type ListGroupLabelOptions,
   type ListHeadOptions,
-  type ListRowOptions
+  type ListOptions,
+  type ListRowOptions,
+  type MetaOptions
 } from './list'
 export { createNotice, showNotice, type NoticeHandle, type NoticeOptions } from './notice'
 export { createSection, type SectionHandle, type SectionOptions } from './section'

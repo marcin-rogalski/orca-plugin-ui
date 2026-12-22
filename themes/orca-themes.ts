@@ -13,7 +13,7 @@ const sharedVariables = {
   '--orca-font-mono': 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 }
 
-/** Orca's dark base with the owner's VS Code Dark+ overrides on top. */
+/** Orca's dark base with VS Code Dark+ overrides on top. */
 export const darkTheme: OrcaTheme = {
   name: 'dark',
   colourScheme: 'dark',
