@@ -5,9 +5,14 @@ A small design system for Orca plugin panels. It reads the theme that Orca passe
 `<html>`), so a theme change restyles every panel in place. Plain CSS plus typed vanilla
 TypeScript: no framework and no runtime dependency.
 
-| Dark | Light |
-| --- | --- |
-| [![Gallery in the dark theme](docs/gallery-dark.png)](docs/gallery-dark.png) | [![Gallery in the light theme](docs/gallery-light.png)](docs/gallery-light.png) |
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/hero-light.png">
+  <img alt="A panel with sections and rows, a sources list and an add-source dialog" src="docs/hero-dark.png">
+</picture>
+
+The image follows your GitHub theme. The full gallery shows every component and state:
+[dark](docs/gallery-dark.png) or [light](docs/gallery-light.png). Build it yourself with
+`npm run build` and open `gallery/index.html`.
 
 ## Install
 
@@ -75,10 +80,10 @@ uses the same option names.
 | StatusIcon | `createStatusIcon({ state: 'pinned', text: 'Pinned: it appears in the picker.' })` |
 | Tabs | `createTabs({ label: 'View', items: [{ id: 'a', label: 'Models' }, { id: 'b', label: 'Providers' }], value: 'a', onChange })` |
 | Field, Input | `createField({ label: 'Address', control: createInput({ value }), hint: 'Include the port.' })` |
-| List | `createList({ rows: [createListRow({ title: 'oMLX', subtitle: '127.0.0.1:8099', info: [createMeta({ text: '7 models' })], actions: [createIconButton({ label: 'Edit', icon: 'edit' })] })] })` |
-| ListHead, ListGroupLabel | `createListHead({ title: 'Pinned', meta: '2' })`, `createListGroupLabel({ text: 'oMLX' })` |
+| List | `createList({ rows: [createListRow({ title: 'Staging', subtitle: 'staging.example.com:8080', info: [createMeta({ text: '7 items' })], actions: [createIconButton({ label: 'Edit', icon: 'edit' })] })] })` |
+| ListHead, ListGroupLabel | `createListHead({ title: 'Pinned', meta: '2' })`, `createListGroupLabel({ text: 'Staging' })` |
 | Section | `createSection({ title: 'Pinned', meta: '2', content: [createList({ rows })], onToggle })` |
-| Hint | `createHint({ text: 'Pinned models appear in /model.' })` |
+| Hint | `createHint({ text: 'Pinned items appear at the top of the list.' })` |
 | Notice | `showNotice({ text: 'Saved', variant: 'default', dismissLabel: 'Dismiss', timeoutMs: 4000 })` |
 | Dialog | `createDialog({ title: 'Add provider', content: [field], secondary: { label: 'Cancel' }, primary: { label: 'Add', onClick } }).open()` |
 | Icon | `createIcon('refresh')`, from a small Lucide set (ISC licence) |
@@ -148,7 +153,7 @@ npm run build                     # builds gallery/dist and test/dist
 open gallery/index.html           # every component and state, dark and light, under Orca's policy
 npm test                          # typecheck, contrast, build, Playwright, example typecheck
 npm run contrast                  # WCAG ratios for every token pair in both themes
-npm run screenshots               # regenerates docs/gallery-dark.png and docs/gallery-light.png
+npm run screenshots               # regenerates the hero and gallery images in docs/
 ```
 
 Tests run in Chromium and fail on any request that would leave the machine, so they pass offline.

@@ -135,7 +135,7 @@ test('settled content does not clip, so a tooltip can rise above the first row',
   await expect.poll(overflow).toBe('visible')
 })
 
-test('the section sits on a raised fill without a border, and its rows hover on that fill', async ({ page }) => {
+test('the section sits on a subtle fill without a border, and its rows hover on that fill', async ({ page }) => {
   await mountSection(page)
   const colours = await page.evaluate(() => {
     const section = document.querySelector('.ds-section') as HTMLElement

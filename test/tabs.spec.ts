@@ -10,9 +10,9 @@ test.beforeEach(async ({ page }) => {
       label: 'Kind',
       value: 'b',
       items: [
-        { id: 'a', label: 'oMLX' },
+        { id: 'a', label: 'Models' },
         { id: 'b', label: 'LM Studio' },
-        { id: 'c', label: 'Ollama', isDisabled: true },
+        { id: 'c', label: 'Providers', isDisabled: true },
         { id: 'd', label: 'Other' }
       ],
       onChange: (id) => changes.push(id)
@@ -30,7 +30,7 @@ const selectedName = (page: import('@playwright/test').Page) =>
 
 test('only the selected tab is in the tab order', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'LM Studio' })).toHaveAttribute('tabindex', '0')
-  for (const name of ['oMLX', 'Ollama', 'Other']) {
+  for (const name of ['Models', 'Providers', 'Other']) {
     await expect(page.getByRole('tab', { name })).toHaveAttribute('tabindex', '-1')
   }
   await page.getByRole('button', { name: 'Before' }).focus()
@@ -47,7 +47,7 @@ test('arrow keys move focus and selection, skip a disabled tab and wrap', async 
   expect(await selectedName(page)).toBe('Other')
 
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: 'oMLX' })).toBeFocused()
+  await expect(page.getByRole('tab', { name: 'Models' })).toBeFocused()
 
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('tab', { name: 'Other' })).toBeFocused()
@@ -59,14 +59,14 @@ test('Home and End select the first and last enabled tab', async ({ page }) => {
   await page.keyboard.press('End')
   expect(await selectedName(page)).toBe('Other')
   await page.keyboard.press('Home')
-  expect(await selectedName(page)).toBe('oMLX')
+  expect(await selectedName(page)).toBe('Models')
 })
 
 test('a click selects, and a disabled tab cannot be selected', async ({ page }) => {
-  await page.getByRole('tab', { name: 'oMLX' }).click()
-  expect(await selectedName(page)).toBe('oMLX')
-  await page.getByRole('tab', { name: 'Ollama' }).click({ force: true })
-  expect(await selectedName(page)).toBe('oMLX')
+  await page.getByRole('tab', { name: 'Models' }).click()
+  expect(await selectedName(page)).toBe('Models')
+  await page.getByRole('tab', { name: 'Providers' }).click({ force: true })
+  expect(await selectedName(page)).toBe('Models')
 })
 
 test('the radiogroup form uses radio roles and aria-checked', async ({ page }) => {

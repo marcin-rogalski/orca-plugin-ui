@@ -13,7 +13,7 @@ body {
 }
 
 .g-section {
-  margin-top: 48px;
+  margin-top: calc(var(--ds-space-6) * 2);
 }
 
 .g-section > h2 {
@@ -36,6 +36,15 @@ body {
 
 .g-columns--single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.g-columns--single > .g-theme {
+  padding: 0;
+  border: 0;
+}
+
+.g-columns--single .g-theme-name {
+  display: none;
 }
 
 .g-theme {
@@ -73,16 +82,21 @@ body {
   width: 100%;
 }
 
-.g-cell--tooltip {
-  padding-top: 40px;
+.g-tooltip-room {
+  padding: calc(var(--ds-space-6) + var(--ds-space-4)) 0;
 }
 
-.g-cell--end {
+.g-cell--tooltip-end {
   padding-left: 96px;
 }
 
-.g-cell--tooltip-below {
-  padding-bottom: 40px;
+.g-cell--panel {
+  width: 340px;
+  max-width: 100%;
+}
+
+.g-cell--panel > .ds-section {
+  align-self: stretch;
 }
 
 .g-swatches {
@@ -120,9 +134,9 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   width: 340px;
   max-width: 100%;
-  height: 520px;
   padding: var(--ds-space-3) 0;
   overflow: hidden;
   contain: layout;
@@ -133,6 +147,20 @@ body {
 
 .g-frame--short {
   height: 140px;
+}
+
+/* A notice or dialog shown inside a card takes part in the layout, so the card sizes to its content. */
+.g-frame:not(.g-frame--short) > .ds-notice {
+  position: static;
+  margin: var(--ds-space-3) var(--ds-space-3) 0;
+}
+
+.g-frame > .ds-dialog {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-height: none;
+  margin: var(--ds-space-4) var(--ds-space-3) 0;
 }
 
 .g-frame-row {
@@ -153,7 +181,12 @@ body {
 .g-frames {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--ds-space-6);
+}
+
+.g-frames--centred {
+  justify-content: center;
 }
 
 .g-stack {
@@ -162,17 +195,22 @@ body {
 
 .g-scale {
   display: grid;
+  gap: var(--ds-space-6);
+}
+
+.g-scale > .g-scale {
   gap: var(--ds-space-2);
 }
 
 .g-spacing {
   display: flex;
   gap: var(--ds-space-4);
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .g-spacing > div {
   display: grid;
+  grid-template-rows: var(--ds-space-6) auto;
   gap: var(--ds-space-1);
   justify-items: start;
   font-size: var(--ds-font-size-meta);
@@ -180,6 +218,7 @@ body {
 
 .g-spacing i {
   display: block;
+  align-self: end;
   background: var(--ds-color-selected);
   border: 1px solid var(--ds-color-control-border);
 }

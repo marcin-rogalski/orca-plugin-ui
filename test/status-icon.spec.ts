@@ -9,16 +9,16 @@ for (const theme of ['dark', 'light'] as const) {
       const { ds } = window
       document.body.style.padding = '12px'
       document.body.append(
-        ds.createStatusIcon({ state: 'ok', text: 'oMLX działa, 4 modele' }),
+        ds.createStatusIcon({ state: 'ok', text: 'Staging works, 4 items' }),
         ds.createStatusIcon({ state: 'down', text }),
-        ds.createStatusIcon({ state: 'pending', text: 'Sprawdzam…' })
+        ds.createStatusIcon({ state: 'pending', text: 'Checking…' })
       )
     }, failureText)
     const failed = page.getByRole('img', { name: failureText })
     await expect(failed).toHaveCount(1)
     await expect(failed.locator('.ds-tooltip')).toHaveText(failureText)
     await expect(failed.locator('.ds-tooltip')).toHaveAttribute('aria-hidden', 'true')
-    await expect(page.getByRole('img', { name: 'oMLX działa, 4 modele' }).locator('.ds-tooltip')).toHaveText('oMLX działa, 4 modele')
+    await expect(page.getByRole('img', { name: 'Staging works, 4 items' }).locator('.ds-tooltip')).toHaveText('Staging works, 4 items')
   })
 }
 
@@ -62,7 +62,7 @@ test('a list row puts its leading icon before the title', async ({ page }) => {
   await openHarness(page)
   await page.evaluate(() => {
     const { ds } = window
-    document.body.append(ds.createList({ rows: [ds.createListRow({ title: 'oMLX', leading: ds.createStatusIcon({ state: 'ok', text: 'works' }) })] }))
+    document.body.append(ds.createList({ rows: [ds.createListRow({ title: 'Staging', leading: ds.createStatusIcon({ state: 'ok', text: 'works' }) })] }))
   })
   const icon = await page.getByRole('img', { name: 'works' }).boundingBox()
   const title = await page.locator('.ds-list-row__title').boundingBox()
@@ -73,11 +73,11 @@ test('a pinned icon is a neutral circle with a pin, named and explained by its t
   await openHarness(page)
   await page.evaluate(() => {
     const { ds } = window
-    document.body.append(ds.createStatusIcon({ state: 'pinned', text: 'Przypięty' }), ds.createStatusIcon({ state: 'pending', text: 'Sprawdzam' }))
+    document.body.append(ds.createStatusIcon({ state: 'pinned', text: 'Pinned' }), ds.createStatusIcon({ state: 'pending', text: 'Checking' }))
   })
-  const pinned = page.getByRole('img', { name: 'Przypięty' })
-  await expect(pinned.locator('.ds-tooltip')).toHaveText('Przypięty')
+  const pinned = page.getByRole('img', { name: 'Pinned' })
+  await expect(pinned.locator('.ds-tooltip')).toHaveText('Pinned')
   expect(await pinned.locator('svg path').count()).toBe(4)
   const colourOf = (name: string) => page.getByRole('img', { name }).evaluate((element) => getComputedStyle(element).color)
-  expect(await colourOf('Przypięty')).toBe(await colourOf('Sprawdzam'))
+  expect(await colourOf('Pinned')).toBe(await colourOf('Checking'))
 })

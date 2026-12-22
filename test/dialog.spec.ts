@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
       title: 'Add provider',
       description: 'A server with an Anthropic-compatible API.',
       content: [
-        ds.createField({ label: 'Name', control: ds.createInput({ value: 'Ollama' }) }),
+        ds.createField({ label: 'Name', control: ds.createInput({ value: 'Docs' }) }),
         ds.createField({ label: 'Address', control: ds.createInput({ value: 'http://127.0.0.1:11434' }) })
       ],
       start: [ds.createButton({ label: 'Check' })],

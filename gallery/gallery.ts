@@ -68,7 +68,7 @@ function createFrameRow(...children: HTMLElement[]): HTMLElement {
 
 function createPanelHeader(): HTMLElement {
   return createFrameRow(
-    createTextElement('h1', 'ds-title', 'Claude router'),
+    createTextElement('h1', 'ds-title', 'Plugin panel'),
     createIconButton({ label: 'Refresh', icon: 'refresh', tooltip: { placement: 'bottom' } })
   )
 }
@@ -77,8 +77,8 @@ function createMainTabs(activeId: string): HTMLElement {
   const tabs = createTabs({
     label: 'View',
     items: [
-      { id: 'models', label: 'Models' },
-      { id: 'providers', label: 'Providers' }
+      { id: 'items', label: 'Items' },
+      { id: 'sources', label: 'Sources' }
     ],
     value: activeId,
     onChange: () => undefined
@@ -88,75 +88,76 @@ function createMainTabs(activeId: string): HTMLElement {
   return row
 }
 
-function createModelsFrame(): HTMLElement {
-  const routeButton = withForce(
-    createIconButton({ label: 'Route haiku here', icon: 'route' }),
-    'hover tooltip'
-  )
-  const rows = [
+function createPinnedRows(): HTMLElement[] {
+  const sendButton = withForce(createIconButton({ label: 'Send here', icon: 'route' }), 'hover tooltip')
+  return [
     createListRow({
-      title: 'Qwen4-35B-A3B-oQ6e-mtp',
-      info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })]
+      title: 'build-pipeline',
+      info: [createBadge({ text: 'new' }), createMeta({ text: '51 MB' })]
     }),
     withForce(
       createListRow({
-        title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
-        info: [createMeta({ text: '61 GB' })],
-        actions: [routeButton, createIconButton({ label: 'Unpin', icon: 'pin-off' })]
+        title: 'integration-test-environment-eu-west-preview',
+        info: [createMeta({ text: '61 MB' })],
+        actions: [sendButton, createIconButton({ label: 'Unpin', icon: 'pin-off' })]
       }),
       'hover'
     )
   ]
+}
+
+function createItemsFrame(): HTMLElement {
+  const rows = createPinnedRows()
   const frame = createFrame(
     createPanelHeader(),
-    createMainTabs('models'),
-    createListHead({ title: 'Pinned', meta: 'visible in /model' }),
+    createMainTabs('items'),
+    createListHead({ title: 'Pinned' }),
     createList({ rows }),
     createListHead({ title: 'Available' }),
-    createListGroupLabel({ text: 'oMLX' }),
-    createList({ rows: [createListRow({ title: 'Muse-Glimmer-1.5-30B-INT4-Q4_K', info: [createMeta({ text: '17 GB' })] })] }),
-    createListGroupLabel({ text: 'Without chat' }),
+    createListGroupLabel({ text: 'Staging' }),
+    createList({ rows: [createListRow({ title: 'search-index', info: [createMeta({ text: '17 MB' })] })] }),
+    createListGroupLabel({ text: 'Archived' }),
     createList({
       rows: [
-        createListRow({ title: 'whisper-large-v3', info: [createMeta({ text: 'speech to text' })] }),
-        createListRow({ title: 'Qwen3-TTS-12Hz-1.7B-Base-8bit', info: [createMeta({ text: 'text to speech' })] })
+        createListRow({ title: 'nightly-backup', info: [createMeta({ text: 'every night' })] }),
+        createListRow({ title: 'weekly-report', info: [createMeta({ text: 'every Monday' })] })
       ]
     })
   )
   frame.append(
     createNotice({
-      text: 'A new router version is waiting for a restart.',
+      text: 'A new version is waiting for a restart.',
       action: { label: 'Restart', onClick: () => undefined }
     }).element
   )
   return frame
 }
 
-function createProvidersFrame(): HTMLElement {
+function createSourcesFrame(): HTMLElement {
   const deleteButton = withForce(
-    createIconButton({ label: 'Delete LM Studio', icon: 'trash', variant: 'danger' }),
+    createIconButton({ label: 'Delete Local build', icon: 'trash', variant: 'danger' }),
     'hover tooltip'
   )
   return createFrame(
     createPanelHeader(),
-    createMainTabs('providers'),
+    createMainTabs('sources'),
     createListHead({
-      title: 'Providers',
-      actions: [createIconButton({ label: 'Add provider', icon: 'plus', tooltip: { align: 'end' } })]
+      title: 'Sources',
+      actions: [createIconButton({ label: 'Add source', icon: 'plus', tooltip: { align: 'end' } })]
     }),
     createList({
       rows: [
         createListRow({
-          title: 'oMLX',
-          subtitle: '127.0.0.1:8099',
-          info: [createBadge({ text: 'default' }), createStatus({ state: 'ok', text: '7 models' })]
+          title: 'Staging',
+          subtitle: 'staging.example.com:8080',
+          info: [createBadge({ text: 'default' }), createStatus({ state: 'ok', text: '7 items' })]
         }),
         withForce(
           createListRow({
-            title: 'LM Studio',
-            subtitle: '127.0.0.1:1234',
+            title: 'Local build',
+            subtitle: 'localhost:3000',
             info: [createStatus({ state: 'down', text: 'not responding' })],
-            actions: [createIconButton({ label: 'Make LM Studio the default', icon: 'star' }), deleteButton]
+            actions: [createIconButton({ label: 'Make Local build the default', icon: 'star' }), deleteButton]
           }),
           'hover'
         )
@@ -165,27 +166,27 @@ function createProvidersFrame(): HTMLElement {
   )
 }
 
-function createProviderDialog(container?: HTMLElement): DialogHandle {
+function createSourceDialog(container?: HTMLElement): DialogHandle {
   const kind = createTabs({
     label: 'Kind',
     semantics: 'radiogroup',
     items: [
-      { id: 'omlx', label: 'oMLX' },
-      { id: 'lmstudio', label: 'LM Studio' },
-      { id: 'ollama', label: 'Ollama' },
+      { id: 'http', label: 'HTTP' },
+      { id: 'socket', label: 'Socket' },
+      { id: 'file', label: 'File' },
       { id: 'other', label: 'Other' }
     ],
-    value: 'ollama'
+    value: 'http'
   })
-  const address = createInput({ value: 'http://127.0.0.1:11434' })
+  const address = createInput({ value: 'https://docs.example.com' })
   return createDialog({
-    title: 'Add provider',
-    description: 'A server with an Anthropic-compatible API.',
+    title: 'Add source',
+    description: 'A server this plugin can read from.',
     content: [
       createField({ label: 'Kind', control: kind.element }),
-      createField({ label: 'Name', control: createInput({ value: 'Ollama' }) }),
+      createField({ label: 'Name', control: createInput({ value: 'Docs' }) }),
       createField({ label: 'Address', control: address }),
-      Object.assign(createStatus({ state: 'ok', text: 'reachable, 4 models' }), { className: 'ds-status ds-dialog__status' })
+      Object.assign(createStatus({ state: 'ok', text: 'reachable, 4 items' }), { className: 'ds-status ds-dialog__status' })
     ],
     start: [createButton({ label: 'Check' })],
     secondary: { label: 'Cancel' },
@@ -196,8 +197,8 @@ function createProviderDialog(container?: HTMLElement): DialogHandle {
 }
 
 function createDialogFrame(): HTMLElement {
-  const frame = createFrame(createPanelHeader(), createMainTabs('providers'))
-  const dialog = createProviderDialog()
+  const frame = createFrame(createPanelHeader(), createMainTabs('sources'))
+  const dialog = createSourceDialog()
   frame.append(createElementWithClass('div', 'g-scrim'), dialog.element)
   dialog.element.show()
   withForce(dialog.element.querySelectorAll<HTMLElement>('.ds-input')[1]!, 'focus')
@@ -205,9 +206,9 @@ function createDialogFrame(): HTMLElement {
 }
 
 function createLiveDialogButton(): HTMLElement {
-  const button = createButton({ label: 'Open the add provider dialog' })
+  const button = createButton({ label: 'Open the add source dialog' })
   button.addEventListener('click', () => {
-    createProviderDialog(button.closest<HTMLElement>('[data-theme]') ?? undefined).open()
+    createSourceDialog(button.closest<HTMLElement>('[data-theme]') ?? undefined).open()
   })
   return button
 }
@@ -281,7 +282,7 @@ function buildButtons(): HTMLElement {
     ...(['default', 'primary', 'danger'] as const).flatMap((variant) => states.map((state) => create(variant, state))),
     createCell('size sm', createButton({ label: 'Check', size: 'sm' })),
     createCell('toggle, aria-pressed', createButton({ label: 'Filter', isPressed: true })),
-    createCell('unavailable, with the reason as its tooltip', unavailable, 'g-cell--tooltip')
+    createCell('unavailable, with the reason as its tooltip', unavailable)
   )
 }
 
@@ -305,15 +306,15 @@ function buildIconButtons(): HTMLElement {
     label: 'Delete',
     icon: 'trash',
     variant: 'danger',
-    unavailableReason: 'The default provider cannot be deleted.'
+    unavailableReason: 'The default source cannot be deleted.'
   })
   const live = createIconButton({ label: 'Hover or tab to me', icon: 'edit' })
   return createCells(
     ...cells,
     createCell('toggle, aria-pressed', toggle),
     createCell('size sm', small),
-    createCell('unavailable, with the reason as its tooltip', unavailable, 'g-cell--tooltip'),
-    createCell('live, with tooltip', live, 'g-cell--tooltip')
+    createCell('unavailable, with the reason as its tooltip', unavailable),
+    createCell('live, with tooltip', live)
   )
 }
 
@@ -321,30 +322,31 @@ function buildTooltips(): HTMLElement {
   const make = (label: string, placement: 'top' | 'bottom', align: 'start' | 'center' | 'end') => {
     const host = withForce(createButton({ label: 'Anchor' }), 'tooltip')
     attachTooltip(host, label, { placement, align })
-    const modifier = placement === 'top' ? 'g-cell--tooltip' : 'g-cell--tooltip-below'
-    return createCell(`${placement}, ${align}`, host, align === 'end' ? `${modifier} g-cell--end` : modifier)
+    const room = createElementWithClass('div', 'g-tooltip-room')
+    room.append(host)
+    return createCell(`${placement}, ${align}`, room, align === 'end' ? 'g-cell--tooltip-end' : '')
   }
-  return createCells(make('Route haiku here', 'top', 'end'), make('Route haiku here', 'top', 'center'), make('Route haiku here', 'bottom', 'start'))
+  return createCells(make('Send here', 'top', 'end'), make('Send here', 'top', 'center'), make('Send here', 'bottom', 'start'))
 }
 
 function buildBadgesAndStatus(): HTMLElement {
   return createCells(
-    createCell('badge', createBadge({ text: 'haiku' })),
-    createCell('status ok', createStatus({ state: 'ok', text: 'reachable, 4 models' })),
+    createCell('badge', createBadge({ text: 'new' })),
+    createCell('status ok', createStatus({ state: 'ok', text: 'reachable, 4 items' })),
     createCell('status down', createStatus({ state: 'down', text: 'not responding' })),
-    createCell('status icon ok', createStatusIcon({ state: 'ok', text: 'oMLX works, 4 models' })),
-    createCell('status icon down', createStatusIcon({ state: 'down', text: 'LM Studio is not responding at http://127.0.0.1:1234 (ECONNREFUSED). Start LM Studio or fix its address.' })),
+    createCell('status icon ok', createStatusIcon({ state: 'ok', text: 'Staging works, 4 items' })),
+    createCell('status icon down', createStatusIcon({ state: 'down', text: 'Local build is not responding at http://localhost:3000 (ECONNREFUSED). Start it or fix its address.' })),
     createCell('status icon pending', createStatusIcon({ state: 'pending', text: 'Checking…' })),
-    createCell('status icon pinned', createStatusIcon({ state: 'pinned', text: 'Pinned: it appears in the model picker.' }))
+    createCell('status icon pinned', createStatusIcon({ state: 'pinned', text: 'Pinned: it appears at the top of the list.' }))
   )
 }
 
 function buildTabs(): HTMLElement {
   const items = [
-    { id: 'a', label: 'oMLX' },
-    { id: 'b', label: 'LM Studio' },
-    { id: 'c', label: 'Ollama' },
-    { id: 'd', label: 'Other', isDisabled: true }
+    { id: 'a', label: 'Overview' },
+    { id: 'b', label: 'Activity' },
+    { id: 'c', label: 'Settings' },
+    { id: 'd', label: 'Archive', isDisabled: true }
   ]
   const live = createTabs({ label: 'Live tabs', items, value: 'b' })
   const hover = createTabs({ label: 'Hover tab', items, value: 'b' })
@@ -368,17 +370,17 @@ function buildFields(): HTMLElement {
     createCell(
       'rest, hover, focus',
       stack(
-        createField({ label: 'Name', control: createInput({ placeholder: 'Ollama' }) }),
-        createField({ label: 'Name, hover', control: withForce(createInput({ value: 'Ollama' }), 'hover') }),
-        createField({ label: 'Address, focus', control: withForce(createInput({ value: 'http://127.0.0.1:11434' }), 'focus') })
+        createField({ label: 'Name', control: createInput({ placeholder: 'Docs' }) }),
+        createField({ label: 'Name, hover', control: withForce(createInput({ value: 'Docs' }), 'hover') }),
+        createField({ label: 'Address, focus', control: withForce(createInput({ value: 'https://docs.example.com' }), 'focus') })
       )
     ),
     createCell(
       'hint, error, disabled',
       stack(
-        createField({ label: 'Address', control: createInput({ value: '127.0.0.1' }), hint: 'Include the port.' }),
-        createField({ label: 'Address', control: createInput({ value: 'localhost' }), error: 'The address needs a scheme.' }),
-        createField({ label: 'Name', control: createInput({ value: 'Ollama', isDisabled: true }) })
+        createField({ label: 'Address', control: createInput({ value: 'docs.example.com' }), hint: 'Include the port.' }),
+        createField({ label: 'Address', control: createInput({ value: 'docs.example' }), error: 'The address needs a scheme.' }),
+        createField({ label: 'Name', control: createInput({ value: 'Docs', isDisabled: true }) })
       )
     )
   )
@@ -392,20 +394,20 @@ function buildLists(): HTMLElement {
     createList({
       rows: [
         createListRow({
-          title: 'First model with a long name that truncates before the information',
-          info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })],
-          actions: [createIconButton({ label: 'Route haiku here', icon: 'route' }), createIconButton({ label: 'Unpin', icon: 'pin-off' })]
+          title: 'First item with a long name that truncates before the information',
+          info: [createBadge({ text: 'new' }), createMeta({ text: '51 MB' })],
+          actions: [createIconButton({ label: 'Send here', icon: 'route' }), createIconButton({ label: 'Unpin', icon: 'pin-off' })]
         }),
         createListRow({
-          title: 'Second model',
-          info: [createMeta({ text: '17 GB' })],
+          title: 'Second item',
+          info: [createMeta({ text: '17 MB' })],
           actions: [createIconButton({ label: 'Pin', icon: 'pin' })]
         }),
-        createListRow({ title: 'A row without actions', info: [createMeta({ text: 'speech to text' })] })
+        createListRow({ title: 'A row without actions', info: [createMeta({ text: 'every night' })] })
       ]
     })
   )
-  frames.append(createModelsFrame(), createProvidersFrame(), liveRows)
+  frames.append(createItemsFrame(), createSourcesFrame(), liveRows)
   return frames
 }
 
@@ -423,25 +425,29 @@ function buildNotices(): HTMLElement {
     return container
   }
   return createCells(
-    createCell('default with an action', frame('A new router version is waiting for a restart.', 'default', false)),
-    createCell('danger with dismiss', frame('The router did not answer.', 'danger', true))
+    createCell('default with an action', frame('A new version is waiting for a restart.', 'default', false)),
+    createCell('danger with dismiss', frame('The server did not answer.', 'danger', true))
   )
 }
 
 function buildDialogs(): HTMLElement {
   const host = createElementWithClass('div', '')
-  host.append(createCells(createCell('static, as the panel shows it', createDialogFrame())))
-  host.append(createCells(createCell('live modal: Esc closes, Tab stays inside', createLiveDialogButton())))
+  host.append(
+    createCells(
+      createCell('static, as the panel shows it', createDialogFrame()),
+      createCell('live modal: Esc closes, Tab stays inside', createLiveDialogButton())
+    )
+  )
   return host
 }
 
 function createSectionRows(): HTMLElement {
   return createList({
     rows: [
-      createListRow({ title: 'Qwen4-35B-A3B-oQ6e-mtp', info: [createBadge({ text: 'haiku' }), createMeta({ text: '51 GB' })] }),
+      createListRow({ title: 'build-pipeline', info: [createBadge({ text: 'new' }), createMeta({ text: '51 MB' })] }),
       createListRow({
-        title: 'NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp',
-        info: [createMeta({ text: '61 GB' })],
+        title: 'integration-test-environment-eu-west-preview',
+        info: [createMeta({ text: '61 MB' })],
         actions: [createIconButton({ label: 'Unpin', icon: 'pin-off' })]
       })
     ]
@@ -465,24 +471,24 @@ function buildSections(): HTMLElement {
   withForce(focused.toggleButton, 'focus')
   const withHint = createSection({
     title: 'Available',
-    content: [createHint({ text: 'Models are listed from the providers you added.' }), createSectionRows()]
+    content: [createHint({ text: 'Items are listed from the sources you added.' }), createSectionRows()]
   })
   return createCells(
-    createCell('expanded, with a count and an action', createDemoSection('Pinned', true).element, 'g-cell--wide'),
-    createCell('collapsed', createDemoSection('Archived', false).element, 'g-cell--wide'),
-    createCell('hover on the header', hovered.element, 'g-cell--wide'),
-    createCell('focus-visible on the header', focused.element, 'g-cell--wide'),
-    createCell('with a hint inside', withHint.element, 'g-cell--wide'),
-    createCell('live: click, Enter or Space; the height and chevron animate', createDemoSection('Live', true).element, 'g-cell--wide')
+    createCell('expanded, with a count and an action', createDemoSection('Pinned', true).element, 'g-cell--panel'),
+    createCell('collapsed', createDemoSection('Archived', false).element, 'g-cell--panel'),
+    createCell('hover on the header', hovered.element, 'g-cell--panel'),
+    createCell('focus-visible on the header', focused.element, 'g-cell--panel'),
+    createCell('with a hint inside', withHint.element, 'g-cell--panel'),
+    createCell('live: click, Enter or Space; the height and chevron animate', createDemoSection('Live', true).element, 'g-cell--panel')
   )
 }
 
 function buildHints(): HTMLElement {
   return createCells(
-    createCell('one line', createHint({ text: 'Pinned models appear in /model.' }), 'g-cell--wide'),
+    createCell('one line', createHint({ text: 'Pinned items appear at the top of the list.' }), 'g-cell--wide'),
     createCell(
       'wrapping, the icon stays on the first line',
-      createHint({ text: 'The router restarts when a provider changes. Requests already running finish first, new ones wait a moment.' }),
+      createHint({ text: 'The panel reloads when a source changes. Work already running finishes first, new work waits a moment.' }),
       'g-cell--wide'
     )
   )
@@ -510,9 +516,9 @@ function buildMotion(): HTMLElement {
   const tabs = createTabs({
     label: 'Selected fill',
     items: [
-      { id: 'a', label: 'oMLX' },
-      { id: 'b', label: 'LM Studio' },
-      { id: 'c', label: 'Ollama' }
+      { id: 'a', label: 'Overview' },
+      { id: 'b', label: 'Activity' },
+      { id: 'c', label: 'Settings' }
     ],
     value: 'a'
   })
@@ -571,6 +577,45 @@ function fillResolvedColours(scope: HTMLElement): void {
 const themeFilter = new URLSearchParams(location.search).get('theme')
 const visibleThemes = themes.filter((theme) => themeFilter === null || theme.name === themeFilter)
 
+function buildHero(): HTMLElement {
+  const hero = createElementWithClass('div', 'g-frames g-frames--centred')
+  const sectionFrame = createFrame(
+    createPanelHeader(),
+    createMainTabs('items'),
+    createSection({
+      title: 'Pinned',
+      meta: '2',
+      actions: [createIconButton({ label: 'Add to Pinned', icon: 'plus' })],
+      content: [createList({ rows: createPinnedRows() })]
+    }).element,
+    createSection({
+      title: 'Available',
+      meta: '3',
+      content: [
+        createHint({ text: 'Items are listed from the sources you added.' }),
+        createList({
+          rows: [
+            createListRow({ title: 'search-index', info: [createMeta({ text: '17 MB' })] }),
+            createListRow({ title: 'nightly-backup', info: [createMeta({ text: 'every night' })] })
+          ]
+        })
+      ]
+    }).element
+  )
+  hero.append(sectionFrame, createSourcesFrame(), createDialogFrame())
+  return hero
+}
+
+function renderHero(): void {
+  const [theme] = visibleThemes
+  if (!theme) return
+  document.documentElement.className = theme.colourScheme
+  for (const [name, value] of Object.entries(theme.variables)) document.documentElement.style.setProperty(name, value)
+  const page = createElementWithClass('div', 'g-page')
+  page.append(buildHero())
+  document.getElementById('gallery')!.append(page)
+}
+
 function renderGallery(): void {
   const [singleTheme] = visibleThemes
   if (visibleThemes.length === 1 && singleTheme) {
@@ -602,4 +647,5 @@ function renderGallery(): void {
   for (const scope of root.querySelectorAll<HTMLElement>('[data-theme]')) fillResolvedColours(scope)
 }
 
-renderGallery()
+if (new URLSearchParams(location.search).get('view') === 'hero') renderHero()
+else renderGallery()

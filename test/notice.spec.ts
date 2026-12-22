@@ -15,7 +15,7 @@ test('showing a notice moves nothing else and floats 12px above the bottom edge'
   const before = await measure()
 
   await page.evaluate(() => {
-    window.ds.showNotice({ text: 'A new router version is waiting for a restart.', action: { label: 'Restart', onClick: () => undefined } })
+    window.ds.showNotice({ text: 'A new version is waiting for a restart.', action: { label: 'Restart', onClick: () => undefined } })
   })
   const notice = page.getByRole('status')
   await expect(notice).toBeVisible()
