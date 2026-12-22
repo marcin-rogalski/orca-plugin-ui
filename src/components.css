@@ -284,6 +284,10 @@
   color: var(--ds-color-danger);
 }
 
+.ds-status-icon[data-state='pinned'] {
+  color: var(--ds-color-info);
+}
+
 /* Tabs (segmented) */
 
 .ds-tabs {

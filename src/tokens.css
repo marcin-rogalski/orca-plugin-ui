@@ -70,6 +70,7 @@
   --ds-color-danger: var(--orca-destructive, #ff6568);
   --ds-color-ring: var(--orca-ring, #737373);
   --ds-color-success: var(--orca-success, #3fb950);
+  --ds-color-info: var(--orca-info, #59a4f9);
   --ds-color-scrim: rgb(0 0 0 / 0.4);
   --ds-color-surface: var(--ds-color-background);
   --ds-color-section: color-mix(in srgb, var(--ds-color-foreground) 4%, var(--ds-color-background));
@@ -94,6 +95,7 @@
   color-scheme: light;
 
   --ds-color-success: var(--orca-success, #15803d);
+  --ds-color-info: var(--orca-info, #0063d3);
   --ds-color-track: color-mix(in srgb, black 5%, var(--ds-color-background));
   --ds-color-tab-selected: var(--ds-color-background);
   --ds-shadow-track: inset 0 1px 2px rgb(0 0 0 / 0.1);

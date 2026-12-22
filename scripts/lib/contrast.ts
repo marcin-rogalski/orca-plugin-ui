@@ -23,6 +23,7 @@ export const minimumRatios: Record<ContrastKind, number> = {
 const fg = '--ds-color-foreground'
 const muted = '--ds-color-foreground-muted'
 const danger = '--ds-color-danger'
+const info = '--ds-color-info'
 const dangerText = '--ds-color-danger-text'
 
 export const contrastPairs: ContrastPair[] = [
@@ -59,6 +60,9 @@ export const contrastPairs: ContrastPair[] = [
   { name: 'success icon on background', kind: 'icon', foreground: '--ds-color-success', background: '--ds-color-background' },
   { name: 'success icon in a section', kind: 'icon', foreground: '--ds-color-success', background: '--ds-color-section', surface: 'section' },
   { name: 'success icon on hovered row in a section', kind: 'icon', foreground: '--ds-color-success', background: '--ds-color-hover', surface: 'section' },
+  { name: 'info icon on background', kind: 'icon', foreground: info, background: '--ds-color-background' },
+  { name: 'info icon in a section', kind: 'icon', foreground: info, background: '--ds-color-section', surface: 'section' },
+  { name: 'info icon on hovered row in a section', kind: 'icon', foreground: info, background: '--ds-color-hover', surface: 'section' },
   { name: 'danger icon in a section', kind: 'icon', foreground: danger, background: '--ds-color-section', surface: 'section' },
   { name: 'danger icon on hovered row in a section', kind: 'icon', foreground: danger, background: '--ds-color-hover', surface: 'section' },
   { name: 'icon in dialog and notice', kind: 'icon', foreground: muted, background: '--ds-color-raised', surface: 'raised' },

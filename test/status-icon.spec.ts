@@ -69,15 +69,47 @@ test('a list row puts its leading icon before the title', async ({ page }) => {
   expect(icon!.x + icon!.width).toBeLessThanOrEqual(title!.x)
 })
 
-test('a pinned icon is a neutral circle with a pin, named and explained by its text', async ({ page }) => {
+test('a pinned icon is a circle with a pin, named and explained by its text', async ({ page }) => {
   await openHarness(page)
   await page.evaluate(() => {
     const { ds } = window
-    document.body.append(ds.createStatusIcon({ state: 'pinned', text: 'Pinned' }), ds.createStatusIcon({ state: 'pending', text: 'Checking' }))
+    document.body.append(ds.createStatusIcon({ state: 'pinned', text: 'Pinned' }))
   })
   const pinned = page.getByRole('img', { name: 'Pinned' })
   await expect(pinned.locator('.ds-tooltip')).toHaveText('Pinned')
   expect(await pinned.locator('svg path').count()).toBe(4)
-  const colourOf = (name: string) => page.getByRole('img', { name }).evaluate((element) => getComputedStyle(element).color)
-  expect(await colourOf('Pinned')).toBe(await colourOf('Checking'))
+})
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`a pinned icon is blue from the info token, apart from the other states: ${theme}`, async ({ page }) => {
+    await openHarness(page, theme)
+    await page.evaluate(() => {
+      const { ds } = window
+      document.body.append(
+        ds.createStatusIcon({ state: 'pinned', text: 'Pinned' }),
+        ds.createStatusIcon({ state: 'pending', text: 'Checking' }),
+        ds.createStatusIcon({ state: 'ok', text: 'works' }),
+        ds.createStatusIcon({ state: 'down', text: 'fails' })
+      )
+    })
+    const colourOf = (name: string) => page.getByRole('img', { name }).evaluate((element) => getComputedStyle(element).color)
+    const infoColour = await page.evaluate(() => {
+      const probe = document.createElement('i')
+      probe.style.color = 'var(--ds-color-info)'
+      document.body.append(probe)
+      return getComputedStyle(probe).color
+    })
+    expect(await colourOf('Pinned')).toBe(infoColour)
+    expect(infoColour).toBe(theme === 'dark' ? 'rgb(89, 164, 249)' : 'rgb(0, 99, 211)')
+    for (const other of ['Checking', 'works', 'fails']) expect(await colourOf(other)).not.toBe(infoColour)
+  })
+}
+
+test('the info token follows --orca-info when the host passes it', async ({ page }) => {
+  await openHarness(page)
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--orca-info', 'rgb(1, 2, 3)')
+    document.body.append(window.ds.createStatusIcon({ state: 'pinned', text: 'Pinned' }))
+  })
+  expect(await page.getByRole('img', { name: 'Pinned' }).evaluate((element) => getComputedStyle(element).color)).toBe('rgb(1, 2, 3)')
 })
